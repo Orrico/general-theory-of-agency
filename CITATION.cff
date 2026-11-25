@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you reference this pre-publication work, please cite it as below."
 title: "General Theory of Agency (GTA): Algebraic Constraint-Closure, Interventional Demarcation, and Substrate-Neutral Latency"
-version: "0.6.0"
+version: "0.7.0"
 date-released: "2026-11-25"
 authors:
   - family-names: "Orrico"

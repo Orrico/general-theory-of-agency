@@ -1,83 +1,141 @@
-# General Theory of Agency (GTA) — `v0.6` (Pre-Publication Research Program)
+# General Theory of Agency (GTA) — `v0.7` (Pre-Publication Research Program)
 
 **Author:** Jonas Orrico (Independent Researcher)  
-**Current Version:** `v0.6.0` (Hardened Formal Core — Active Experimental Phase)  
-**Publication Gate:** The formal paper will only be submitted/published at **`v1.0.0`**, after the full simulation suite (`v1–v10` and extended multi-substrate experiments) is executed, stress-tested, and empirically matured.
+**Current version:** `v0.7.0` — measured-closure core (design)  
+**Publication gate:** the paper is submitted only at **`v1.0.0`**, once the core
+is implemented, formally verified and tested on a reference set of systems.
 
 ---
 
-## Overview
+## What GTA is
 
-The **General Theory of Agency (GTA)** is a substrate-neutral, non-anthropomorphic foundational framework for defining, demarcating, and modeling agentive systems without presupposing biological metabolism, consciousness, sentience, or human intentionality.
+GTA is a substrate-neutral theory of agency. It answers two questions about
+any system — a cell, a flame, a thermostat, an LLM with tools, a
+self-sustaining software process, a collective — without appeal to
+consciousness, metabolism or human intentions:
 
-### Three-Layer Architecture
-1. **Level 1 — GTA Core:** Algebraic constitutive organization (`F_t = <P_t, C_t, G_t>` with strongly connected maintenance core `SCC_C(G_t)`), dynamic intrinsic viability (`Omega_self(t)`), endogenous interventional sensitivity (`do(mu_hat_t)`), dispositional viability gain (`Delta P_Omega > 0` against free substrate dynamics `pi_0`), active–latent operational phases (`phi_t`), and the orthogonal 2×2 taxonomy (**3A / 3B / 4A / 4B**).
-2. **Level 2 — Control & Domain Specializations:** Anticipatory planning (`P`) and explicit cognitive valuation (`V`) under the Principle of Viable Selection (`A_adm`), applied orthogonally across extrinsic (**3B**) and intrinsic (**4B**) deliberative systems.
-3. **Level 3 — Applied GTA:** Computational (Data-Oriented Design) and empirical implementations across autonomous software, AI, biology, and multi-scale collectives.
+1. **Is it an agent?** Does it maintain itself, and does it regulate its own
+   persistence?
+2. **Of which kind?** Is its normativity its own (intrinsic) or imposed from
+   outside (extrinsic), and does it act reactively or by anticipating the
+   consequences of its actions?
+
+GTA answers them with a short algorithm run on an intervenable causal model
+of the system and its environment. Every step is an intervention, so the
+verdict is a function of the model and the environments it lives in, not of
+choices made by whoever applies the theory:
+
+- **Closure.** Knock out each constraint of the system and measure which
+  others lose their maintenance. The strongly connected components of that
+  graph are the system's organizations; an agent is the fixed point of its own
+  maintenance, and its boundary is computed, not drawn.
+- **Regulation.** A regulator is a part whose removal leaves the system's
+  processes running at the fast timescale but ends its compensation under
+  perturbation — second-order control, not mere feedback.
+- **Scrambling.** Cut the regulator's dependence on its input while keeping
+  its output statistics. If the organization then persists less, the
+  regulation serves the system's own persistence.
+
+The outcomes fall in one truth table:
+
+| Regime | What it is | Examples |
+|---|---|---|
+| transient | does not persist | a fluctuation |
+| **1** passive | persists without flows | a rock, an isolated virion |
+| **2** dissipative | sustained by flows, no regulator | a flame, a hurricane |
+| **3A / 3B** | regulates, no closure of its own (extrinsic) | a thermostat / an LLM with a harness |
+| **4₀** | closure without adaptive regulation | a minimal protocell |
+| **4A / 4B** | closure and regulation that sustains it (intrinsic) | a bacterium / a self-sustaining planner |
+
+`A` and `B` separate reactive control from anticipation: selection of actions
+through predictions of their consequences. Operational phases (active, latent,
+extinct), latency that needs no host, hijacking of a host (a virus),
+couplings between agents (mutualism, parasitism, commensalism) and composite
+agency follow from the same two operations. A verdict is relative to a
+distribution of environments and comes with its confidence interval; where
+the test cannot decide, the answer is `UNDETERMINED`.
+
+The full definitions, the algorithm, the data model and the decisions behind
+them are in [`DESIGN.md`](DESIGN.md).
 
 ---
 
-## Repository Structure
+## Status
+
+`v0.7` defines the core; its implementation is pending.
+
+- The design is in `DESIGN.md`; the work to implement it is in
+  [`BACKLOG.md`](BACKLOG.md).
+- The `v0.6` artifacts still in the repository (`lean/GTA/Core.lean`,
+  `benchmarks/gta_benchmarks_v6_v10.py`, `spec/`, `paper/manuscript_v0.6.md`)
+  predate this design and are superseded by it. They have known defects: the
+  Lean build fails at Theorem 11, several benchmark outcomes are hard-coded
+  rather than measured, and the v1–v5 results they cite cannot be reproduced
+  from the repository.
+
+---
+
+## Repository layout
 
 ```text
 general-theory-of-agency/
-├── README.md
-├── CHANGELOG.md
+├── README.md                     # This file
+├── DESIGN.md                     # The theory's core: definitions, algorithm, decisions
+├── BACKLOG.md                    # Pending work by priority
+├── CHANGELOG.md                  # What changed, when and why
+├── AGENTS.md                     # Rules and verification commands for coding agents
 ├── CITATION.cff
 ├── LICENSE
-├── .gitignore
-├── .github/workflows/ci.yml
+├── .github/workflows/ci.yml      # Smoke run of the v0.6 benchmarks
 ├── paper/
-│   ├── manuscript_v0.6.md          # Pre-publication working draft (target publication: v1.0)
-│   └── references.bib              # 14 core literature references (2009–2026)
-├── spec/
-│   ├── Literature_Comparative_Matrix_v0.6.md
-│   └── Simulation_Benchmarks_v0.6.md
-├── lean/
+│   ├── manuscript_v0.6.md        # v0.6 working draft (superseded)
+│   └── references.bib
+├── spec/                         # v0.6 literature matrix and benchmark notes (superseded)
+├── lean/                         # Lean 4 project (v0.6 formalization, superseded)
 │   ├── lakefile.lean
 │   ├── lean-toolchain
-│   └── GTA/Core.lean               # 12 zero-sorry structural theorems in pure Lean 4 (GTA_Core_v0_6)
+│   └── GTA/Core.lean
 └── benchmarks/
-    ├── gta_benchmarks_v6_v10.py    # Executable Python 3.10+ suite (zero external dependencies)
-    ├── v1_v5_baseline/README.md    # Drop-in directory for original v1–v5 scripts
-    └── results/                    # Output directory for DOD JSON & Monte Carlo runs
+    ├── gta_benchmarks_v6_v10.py  # v0.6 simulation suite (superseded)
+    ├── v1_v5_baseline/README.md  # Placeholder for the v1–v5 scripts
+    └── results/                  # Output directory for JSON results
 ```
 
 ---
 
-## Quickstart
+## Running the v0.6 artifacts
 
-### 1. Run Simulation Benchmarks (`v6–v10`, Python 3.10+)
+They are kept for reference until the core replaces them.
+
 ```bash
+# Benchmarks (Python 3.10+, standard library only)
 python3 benchmarks/gta_benchmarks_v6_v10.py --all --episodes 300 --seed 42 --dod-out benchmarks/results/dod_v0_6.json
-```
 
-Run individual modules:
-```bash
-python3 benchmarks/gta_benchmarks_v6_v10.py --v6 --v7 --episodes 100
+# Lean 4 (requires elan; toolchain pinned in lean/lean-toolchain) — currently fails at Theorem 11
+cd lean && lake build
 ```
-
-### 2. Verify Lean 4 Formalization (`lean/GTA/Core.lean`)
-Requires [Lean 4](https://leanprover.github.io/) (`elan` / `lake`):
-```bash
-cd lean
-lake build
-```
-*(Or test directly with `lean lean/GTA/Core.lean` — zero Mathlib or external dependencies.)*
 
 ---
 
-## Roadmap to `v1.0` (Paper Publication)
+## Roadmap to `v1.0`
 
-- [x] **`v0.6` (Current):** Hardened formal core (`F_t`, `do(mu_hat_t)`, latency asymmetry, inter-regime hijacking `1 ↪ 4`, 12 Lean 4 theorems, coded `v6–v10` benchmark suite).
-- [ ] **`v0.7`:** Full Monte Carlo execution (`v6–v10`, multi-seed statistical confidence intervals, ablations) and integration of baseline `v1–v5` scripts.
-- [ ] **`v0.8`:** Expanded experiments (LLM + harness vs. self-sustaining daemon `3B → 4B` transition, stress-perturbation sensitivity sweeps, multi-scale collectives).
-- [ ] **`v0.9`:** External peer feedback, LaTeX camera-ready formatting, and reproducibility audit.
-- [ ] **`v1.0`:** Formal paper publication / arXiv preprint release.
+- [x] **`v0.6`:** first formal core, Lean 4 sketch and v6–v10 benchmark suite.
+- [x] **`v0.7` (current):** measured-closure core designed (`DESIGN.md`);
+  v0.6 defects identified.
+- [ ] **`v0.8`:** core implemented — Lean (graphs, decision tree, coarse-graining
+  and composition theorems) and Python (knock-outs, regulator test,
+  scrambling, anticipation) — with a pilot and a reference set of systems
+  whose verdicts are known.
+- [ ] **`v0.9`:** manuscript rewritten on the core, external feedback,
+  reproducibility audit.
+- [ ] **`v1.0`:** paper publication / arXiv preprint.
 
 ---
 
 ## License
 
-- **Code** (`benchmarks/`, `lean/`): [MIT License](LICENSE)
-- **Specification & Manuscript** (`spec/`, `paper/`): [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Code** (`benchmarks/`, `lean/`, `.github/`): [MIT License](LICENSE)
+- **Specification and manuscript** (`spec/`, `paper/`):
+  [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+
+If you reference this work, see [`CITATION.cff`](CITATION.cff).

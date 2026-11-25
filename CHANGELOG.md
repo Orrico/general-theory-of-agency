@@ -3,6 +3,27 @@
 All notable changes to the **General Theory of Agency (GTA)** research program are documented here.
 Versioning follows a pre-publication `0.x` scheme: the formal paper will only be published at **`v1.0.0`** once experimental validation is mature.
 
+## [0.7.0] - 2026-11-25
+### Redesign of the formal core
+- **`DESIGN.md`:** new core of the theory. A model is classified by measured
+  closure (strongly connected components of a knock-out maintenance graph), a
+  measured regulator (fast-timescale decoupling and compensation under
+  perturbation) and scrambling of the regulator, relative to a distribution of
+  environments. It replaces the modeller-chosen baseline policy, viability
+  margin and formative envelope of `v0.6.0`, which let the modeller decide the
+  verdict. The decision tree is a truth table; anticipation is selection
+  through output-indexed predictions; signs are decided at the resolution of
+  the experiment.
+- **`AGENTS.md` and `BACKLOG.md`:** added. The backlog records the defects
+  found in the `v0.6.0` artifacts: the Lean build fails at Theorem 11, several
+  benchmark outcomes are hard-coded, and the v1–v5 results are not
+  reproducible from the repository.
+- **Correction:** the `0.6.0` entry below claims 12 zero-sorry theorems. The
+  Lean build fails at Theorem 11, so that claim did not hold.
+- **`README.md`:** rewritten around the `v0.7` core, with the status of the
+  superseded `v0.6` artifacts and a new roadmap (`v0.8` implements the core).
+- **Version:** `0.7.0` in `CITATION.cff` and `lean/lakefile.lean`.
+
 ## [0.6.0] - 2026-11-25
 ### Re-versioning & Hardened Formal Core
 - **Re-versioned** internal drafts (formerly numbered `v1.0`–`v1.6` / draft `v2.0`) to **`v0.6.0`** to reflect pre-publication status ahead of full experimental maturity (`v1.0.0`).
