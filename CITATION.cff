@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you reference this pre-publication work, please cite it as below."
+title: "General Theory of Agency (GTA): Algebraic Constraint-Closure, Interventional Demarcation, and Substrate-Neutral Latency"
+version: "0.6.0"
+date-released: "2026-11-25"
+authors:
+  - family-names: "Orrico"
+    given-names: "Jonas"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/Orrico/general-theory-of-agency"
+license: "MIT"
+keywords:
+  - agency
+  - organizational-closure
+  - constraint-closure
+  - viability-theory
+  - lean4
+  - artificial-intelligence
+  - multi-scale-cognition

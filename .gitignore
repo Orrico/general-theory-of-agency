@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Lean 4 / Lake
+lean/.lake/
+lean/build/
+*.olean
+*.ilean
+
+# Experiment outputs (keep tracked results explicitly if desired)
+benchmarks/results/*.tmp
+benchmarks/results/*_smoke.json
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
