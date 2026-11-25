@@ -75,7 +75,20 @@ actions are Level 2 and are outside the core (§9).
   `ΔP = P(O persists over H | M, E) − P(O persists over H | scr(M), E)`.
   It is **valid** only if `0 < P(O persists | scr(M), E) < 1`. Otherwise the
   verdict is `UNDETERMINED`, since floor and ceiling effects make the sign
-  meaningless. A sign is decided only when its confidence interval excludes 0.
+  meaningless.
+- **Sign of a gain** at the resolution `ε` of the experiment (the smallest
+  `|ΔP|` its number of episodes detects, §6), from its confidence interval
+  `[lo, hi]`:
+  - **positive:** `lo > 0`;
+  - **negative:** `hi < 0`;
+  - **null:** `lo ≤ 0 ≤ hi`, `−ε < lo` and `hi < ε`;
+  - **undecided:** otherwise.
+
+  The four values are exclusive and exhaustive. A gain is **non-positive**
+  when it is not positive and `hi < ε`: a positive gain of at least `ε` is
+  ruled out. A gain that is truly zero is therefore decidable, which a test
+  requiring the interval to exclude 0 never achieves. Every verdict reports
+  the `ε` it used.
 - **Anticipation** `A`: the regulator selects its outputs through predictions
   of their consequences. `R` contains variables indexed by candidate outputs
   such that
@@ -112,15 +125,19 @@ input   M : intervenable causal model (components, mechanisms)
 The regime is computed on `M` in active operation. The phase (§5) is a
 separate property of the current state.
 
-| Condition | Regime |
-|---|---|
-| `X` does not persist over `Δt_maint` | transient phenomenon |
-| no `O ⊆ C_X`; isolation does not lower persistence | **1** passive |
-| no `O ⊆ C_X`; isolation lowers persistence; no regulator | **2** dissipative |
-| no `O ⊆ C_X`; a regulator | **3**: `3B` if `A`, else `3A` |
-| some `O ⊆ C_X`; a regulator; `ΔP > 0` | **4**: `4B` if `A`, else `4A` |
-| some `O ⊆ C_X`; no regulator, or `ΔP ≤ 0` | **4₀** closed, non-adaptive |
-| some `O ⊆ C_X`; a regulator; scrambling invalid in `E` | 4 or 4₀, `UNDETERMINED` in `E` |
+The rows partition the space of test outcomes: each combination matches
+exactly one row. `—` means any value.
+
+| `X` persists over `Δt_maint` | some `O ⊆ C_X` | regulator | isolation lowers persistence | regulatory gain | Regime |
+|---|---|---|---|---|---|
+| no | — | — | — | — | transient phenomenon |
+| yes | no | no | no | — | **1** passive |
+| yes | no | no | yes | — | **2** dissipative |
+| yes | no | yes | — | — | **3**: `3B` if `A`, else `3A` |
+| yes | yes | no | — | — | **4₀** closed, non-adaptive |
+| yes | yes | yes | — | positive | **4**: `4B` if `A`, else `4A` |
+| yes | yes | yes | — | non-positive | **4₀** closed, non-adaptive |
+| yes | yes | yes | — | neither, or scrambling invalid in `E` | 4 or 4₀, `UNDETERMINED` in `E` |
 
 Regime 4₀ (closure without adaptive regulation, e.g. a minimal protocell) is a
 class the decision tree predicts. It separates autopoiesis from adaptivity
@@ -130,9 +147,9 @@ class the decision tree predicts. It separates autopoiesis from adaptivity
 whole distribution `E`. Episodic diagnostics compute the same gain on a single
 episode or on a sub-environment of `E` and never change the regime:
 
-- **adaptive episode:** episodic gain `> 0`;
-- **non-adaptive episode:** episodic gain `≤ 0`, as under actuator noise, a
-  sensory trap or self-sacrifice.
+- **adaptive episode:** positive episodic gain;
+- **non-adaptive episode:** non-positive episodic gain, as under actuator
+  noise, a sensory trap or self-sacrifice.
 
 An adaptive agent caught in a trap within `E` stays Regime 4. It falls in 4₀
 only if `E` is narrowed to the trap itself. Level 2 refines non-adaptive
@@ -166,8 +183,9 @@ implementation is tested against that table.
   Regime 1.
 - **Couplings between agents:** the signs of the cross regulatory gains,
   obtained by scrambling the regulator of each agent and measuring the other's
-  persistence. Mutualism `+/+`, parasitism `−/+`, commensalism `0/+`, with each
-  sign decided by its confidence interval.
+  persistence, each sign as defined in §2: mutualism positive/positive,
+  parasitism negative/positive, commensalism null/positive. Any other
+  combination, including an undecided sign, is unclassified.
 - **Composite agency:** organizations computed on a model whose constraints are
   collective. The nodes of `G` are constraint functions, not material
   individuals, so continuity under complete turnover of constituents is a
@@ -205,7 +223,7 @@ one per row of the decision tree plus the edge cases of the definitions
 each with a known expected verdict.
 
 - Each condition runs about 1,000 episodes over a horizon of 200–500 steps,
-  which decides the sign of `|ΔP| ≥ 0.05` at 95% in the worst case
+  which sets the resolution `ε = 0.05` of §2 at 95% in the worst case
   (`N ≳ 0.5 · (1.96 / |ΔP|)²`).
 - A condition and its intervened counterpart (knock-out, scrambling, output
   intervention) run on the same random numbers, so their difference is
@@ -270,6 +288,7 @@ Probabilities, estimation and simulation live in Python.
 | Valuation `V` and viable selection are Level 2, outside the core | Keeps Level 1 minimal; the core separates adaptive from non-adaptive episodes, and Level 2 refines the non-adaptive ones |
 | The first simulation target is a reference set of minimal models with known verdicts, ~10³ paired episodes per condition, with episode count and horizon fixed by a pilot | The theory must classify known cases before scale; pairing on common random numbers lowers the variance of every intervened difference |
 | Episode outcomes are persisted; full trajectories only as a debugging sample | Every step reads per-episode outcomes; full trajectories cost about 7 GB per model at n = 30 |
+| The decision tree is a truth table whose rows partition the test outcomes, and the sign of a gain has four values at the resolution `ε` | Conditions written row by row overlapped (a transient also matched Regime 1; a bimetallic thermostat matched Regimes 1 and 3) and left a gap (a valid gain whose interval contains 0); a truly zero gain is decidable only against a resolution, and `ε` is the one the number of episodes already fixes |
 | All repository content is in English | One language for code, specification and manuscript |
 
 ## 10. Open questions
