@@ -1,0 +1,264 @@
+# Design — General Theory of Agency (GTA)
+
+This document holds the architecture and the decisions in force. Replaced
+decisions move to `CHANGELOG.md`; pending work lives in `BACKLOG.md`.
+
+## 1. Premise
+
+GTA classifies an **intervenable causal model** `M` of a system and its
+environment, relative to a **distribution of environments** `E`. It does not
+classify the world directly, in the same way thermodynamics is relative to a
+choice of macrostate. The one residual modelling parameter is the granularity
+(coarse-graining) and scope of `M`; §8 states what the theory proves about it
+and §10 what remains open.
+
+Everything else is derived from interventions on `M`:
+
+- **Closure:** strongly connected components of a measured maintenance graph.
+- **Regulation:** a subsystem whose removal leaves nominal operation intact and
+  removes compensation under perturbation.
+- **Scrambling:** a counterfactual that cuts the dependence of the regulator's
+  output on its input while preserving its statistics.
+
+There is no modeller-chosen baseline policy, viability margin, formative
+envelope or regulated target.
+
+The core is Level 1. Valuation `V` and viable selection over admissible
+actions are Level 2 and are outside the core (§9).
+
+## 2. Definitions
+
+- **Constraint** (Montévil & Mossio 2015): a component of `M` that is conserved
+  at the timescale `Δt_fast` of the processes it acts on, and degrades at a
+  longer timescale `Δt_maint`. `C_M` is the set of constraints of `M`.
+- **Maintenance rate** of a constraint `d`: the rate at which `d` is produced
+  or repaired.
+- **Maintenance graph** `G` over `C_M`: an edge `c → d` iff `do(knockout c)`
+  lowers the maintenance rate of `d`. `G` is measured, never drawn. Measuring
+  the rate, rather than the persistence of `d`, keeps the edges of constraints
+  that maintain `d` in parallel: removing one of them lowers the rate even when
+  the other keeps `d` alive.
+- **Organization:** each strongly connected component of `G` with at least two
+  constraints is an organization `O`. A single self-maintaining constraint is
+  self-organization, not closure.
+- **Entity** `X`: a statistical delimitation of `M` (internal, sensory, active
+  and external states, as with a Markov blanket). An entity is input; an
+  organization is computed. A Markov blanket delimits entities, never agency.
+- **Agent:** an entity `X` with an organization `O ⊆ C_X`. The agent's
+  boundary is `O`. An entity whose constraints meet some `O` without containing
+  one is a **constituent** of that organization.
+- **Isolation test:** `do(cut every flow across the boundary of X)`. `X` is
+  self-sustained by flows iff isolation lowers `P(X persists over H)`.
+- **Perturbation:** an intervention on an environment variable of `M`, applied
+  to an environment drawn from `E`. An environment drawn from `E` without
+  intervention is **nominal**.
+- **Regulator** `R` (Bich et al. 2016): a set of components of `X` such that
+  - in nominal environments, `do(knockout R)` neither lowers the persistence
+    of `X` nor moves its processes beyond their nominal variability, and
+  - under some perturbation, some variable of `M` that the active states of
+    `X` act on returns toward its pre-perturbation distribution with `R`, and
+    does not under `do(knockout R)`.
+
+  Regulation is second-order control by a subsystem dynamically decoupled from
+  the regime it modulates. A system whose only feedback is its own constitutive
+  flow (a flame consuming the oxygen that feeds it) has no regulator, because
+  no part of it can be removed while nominal operation stays intact.
+- **Scrambling** `scr`: replace the mechanism of the output channel of `R` with
+  its own marginal distribution. The output keeps its statistics, and its
+  dependence on the input of `R` is cut (Kolchinsky & Wolpert 2018, applied to
+  the regulatory channel).
+- **Regulatory gain:**
+  `ΔP = P(O persists over H | M, E) − P(O persists over H | scr(M), E)`.
+  It is **valid** only if `0 < P(O persists | scr(M), E) < 1`. Otherwise the
+  verdict is `UNDETERMINED`, since floor and ceiling effects make the sign
+  meaningless. A sign is decided only when its confidence interval excludes 0.
+- **Anticipation** `A` (Kenton et al. 2022): an intervention on the mechanism
+  that links the outputs of `R` to their future outcomes in the environment,
+  holding the statistics of the sensory states fixed, changes the policy of
+  `R` within the horizon. A reactive regulator, including one with memory or
+  a low-pass filter whose internal state predicts the environment, keeps its
+  policy under that intervention and is not anticipatory.
+
+## 3. Algorithm
+
+```
+input   M : intervenable causal model (components, mechanisms)
+        E : distribution of environments (measured, not chosen)
+        X : candidate entity (statistical delimitation)
+        H : horizon, H ≥ Δt_maint
+
+1. C_M ← constraints of M                  (timescale separation)
+2. G   ← maintenance graph over C_M        (one knock-out per constraint)
+3. Os  ← SCCs of G with ≥ 2 constraints
+4. R   ← regulator of X                    (nominal and perturbed knock-outs)
+5. ΔP, validity ← scrambling of R, estimated over E
+6. A   ← anticipation of R                 (mechanism intervention)
+7. verdict ← decision tree (§4)
+8. diagnostics ← episodic gain per episode or sub-environment of E (§4)
+```
+
+## 4. Decision tree
+
+The regime is computed on `M` in active operation. The phase (§5) is a
+separate property of the current state.
+
+| Condition | Regime |
+|---|---|
+| `X` does not persist over `Δt_maint` | transient phenomenon |
+| no `O ⊆ C_X`; isolation does not lower persistence | **1** passive |
+| no `O ⊆ C_X`; isolation lowers persistence; no regulator | **2** dissipative |
+| no `O ⊆ C_X`; a regulator | **3**: `3B` if `A`, else `3A` |
+| some `O ⊆ C_X`; a regulator; `ΔP > 0` | **4**: `4B` if `A`, else `4A` |
+| some `O ⊆ C_X`; no regulator, or `ΔP ≤ 0` | **4₀** closed, non-adaptive |
+| some `O ⊆ C_X`; a regulator; scrambling invalid in `E` | 4 or 4₀, `UNDETERMINED` in `E` |
+
+Regime 4₀ (closure without adaptive regulation, e.g. a minimal protocell) is a
+class the decision tree predicts. It separates autopoiesis from adaptivity
+(Di Paolo 2005).
+
+**Regime and episode.** The regime is dispositional: `ΔP` is estimated over the
+whole distribution `E`. Episodic diagnostics compute the same gain on a single
+episode or on a sub-environment of `E` and never change the regime:
+
+- **adaptive episode:** episodic gain `> 0`;
+- **non-adaptive episode:** episodic gain `≤ 0`, as under actuator noise, a
+  sensory trap or self-sacrifice.
+
+An adaptive agent caught in a trap within `E` stays Regime 4. It falls in 4₀
+only if `E` is narrowed to the trap itself. Level 2 refines non-adaptive
+episodes into pathological and value-subordinated ones, which needs the
+valuation `V`.
+
+The tree is the single specification of the classes. Its inputs are a finite
+set of booleans, so the Lean model enumerates the full table and the Python
+implementation is tested against that table.
+
+## 5. Derived constructs
+
+- **Phase.** The relevant constraint set is `O` in Regime 4 and 4₀, and `C_X`
+  in Regime 3.
+  - `ACTIVE` while the processes run;
+  - `LATENT` when the processes are halted and every relevant constraint
+    persists;
+  - `EXTINCT` when a relevant constraint is lost.
+
+  Regime 2 has no persisting constraints, so halting it is `EXTINCT`: a
+  rekindled flame is a new flame. Regime 1 has no processes and no phase.
+- **Autonomous latency:** reactivation from `LATENT` needs a medium that
+  contains no other organization `O′` whose persistence drops during the
+  reactivation. Water reactivating a spore and an operating system reloading a
+  checkpointed process both qualify. Stored model weights are a latent `3B`:
+  their constraints persist, and their reactivation depends on a harness that
+  must lie within the scope of `M` (§10).
+- **Organizational hijacking (1 ↪ 4):** `X` has no organization, `G` over
+  `X ⊕ B` has edges from constraints of `B` to constraints of `X` and none back,
+  `P(O_B persists)` drops, and replication of `X` rises. An isolated virion is
+  Regime 1.
+- **Couplings between agents:** the signs of the cross regulatory gains,
+  obtained by scrambling the regulator of each agent and measuring the other's
+  persistence. Mutualism `+/+`, parasitism `−/+`, commensalism `0/+`, with each
+  sign decided by its confidence interval.
+- **Composite agency:** organizations computed on a model whose constraints are
+  collective. The nodes of `G` are constraint functions, not material
+  individuals, so continuity under complete turnover of constituents is a
+  stated principle of the representation, not a theorem.
+- **Constituents:** an LLM whose weights are maintained by the organization
+  that trains and serves it is a constituent of that organization when `M`
+  includes it. It is an agent only if some `O ⊆ C_X` lies within its own stack.
+  A process that pays for its own compute makes the compute allocation a
+  constraint it maintains, and that constraint enters its `O`.
+
+## 6. Data inventory
+
+| Entity | Fields | Cardinality | Access | Writer | Source |
+|---|---|---|---|---|---|
+| Component | id, mechanism, timescales | tens to hundreds per `M` | read in bulk by every step | model `M` | assumed |
+| Environment | parameters, weight, perturbations | one distribution per run | read in bulk by steps 2, 4–6, 8 | input `E` | given |
+| Constraint set | component ids | one per `M` | read by steps 2–3 | step 1 | measured |
+| MaintenanceEdge | from, to, maintenance-rate drop, interval | ≤ n² per `M` | written in bulk by step 2, read by step 3 | step 2 | measured |
+| Organization | constraint ids | few per `M` | read by steps 5, 7, 8 | step 3 | derived |
+| Regulator | component ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
+| Trajectory | state per step | ~10³ episodes × 10²–10³ steps per condition | written once, read in bulk | simulator | assumed |
+| Verdict | regime, phase, ΔP with interval, validity, A | one per `(M, E, X)` | exported as JSON | step 7 | derived |
+| Diagnostic | episode or sub-environment id, episodic gain with interval | one per episode or sub-environment | exported as JSON | step 8 | derived |
+
+Each datum has one writer. Trajectories are kept in flat per-condition arrays,
+never as object graphs, because every reader consumes them in bulk.
+
+## 7. Data flow
+
+```
+M, E ──▶ [1 timescales] ──C_M──▶ [2 knock-outs] ──G──▶ [3 SCC] ──Os────────────┐
+                                                                               ▼
+M, E, X ──▶ [4 regulator] ──R──▶ [5 scrambling] ──ΔP, validity──────────▶ [7 tree] ──▶ Verdict
+                            └──▶ [6 mechanism intervention] ──A───────────────▲
+                    R, Os ──▶ [8 episodic gain] ──▶ Diagnostic
+```
+
+Writers: steps 1–6 each write only their own output; step 7 writes the
+Verdict; step 8 writes the Diagnostics.
+
+## 8. Artifacts
+
+| Artifact | Holds |
+|---|---|
+| `lean/` | Finite graphs, SCCs, the decision tree and its theorems; exports the enumerated tree table |
+| `benchmarks/` | Simulators, knock-outs, scrambling, estimators, Verdict and Diagnostic export; tested against the Lean table |
+| `paper/` | The manuscript, built on the definitions of this document |
+
+Lean proves graph-level properties:
+
+- **Coarse-graining:**
+  - contracting a strongly connected block creates no new strongly connected
+    component, since a cycle through the block in the quotient lifts to a
+    cycle in the original graph;
+  - such a contraction preserves an organization iff the organization keeps at
+    least two constraint nodes in the quotient;
+  - refining a node into a strongly connected block preserves every
+    organization;
+  - contracting a block that is not strongly connected can create closure that
+    the original graph lacks (with `a → b → c`, contracting `{a, c}` closes a
+    cycle with `b`). This is the precise sense in which coarse-graining is
+    unsafe.
+- **Composition monotonicity:** adding edges only merges SCCs, so every
+  organization of `X` and of `B` lies within one of `X ⊕ B`.
+- **Tree soundness:** the tree is total and its regimes are mutually exclusive.
+
+Probabilities, estimation and simulation live in Python.
+
+## 9. Decisions in force
+
+| Decision | Reason |
+|---|---|
+| The core is measured closure, a measured regulator and scrambling, replacing a chosen baseline policy, a chosen viability margin and a chosen formative envelope | Those choices let the modeller decide the verdict; measured closure and a canonical baseline make it a function of `M` and `E` |
+| `E` is input, and a verdict is relative to it, with `UNDETERMINED` when scrambling is invalid | Quantifying over all environments makes any regulator an agent in some environment; one-sided precariousness let a lethal environment hide the sign of `ΔP` |
+| Maintenance edges are measured on the maintenance rate, not on persistence | A persistence knock-out loses both edges of two constraints that maintain the same constraint in parallel, breaking closure in the most robust systems |
+| Regulation is second-order control: a subsystem removable under nominal conditions whose removal ends compensation under perturbation | Any state-dependent coupling changes external variables, so "scrambling changes something outside `X`" classed dissipative structures as Regime 3; naming a regulated target would reintroduce a chosen target |
+| Anticipation is the adaptation of the regulator's policy to an intervention on the action–outcome mechanism | Predictive information in the regulator or in the active states is also carried by memory and low-pass filters, which are reactive |
+| The regime is dispositional over `E`; episodic diagnostics never change it | Normativity implies the possibility of failure; a trap or a sacrifice within `E` is an episode of an agent, not a change of regime |
+| Valuation `V` and viable selection are Level 2, outside the core | Keeps Level 1 minimal; the core separates adaptive from non-adaptive episodes, and Level 2 refines the non-adaptive ones |
+| All repository content is in English | One language for code, specification and manuscript |
+
+## 10. Open questions
+
+- How `Δt_fast` and `Δt_maint` are derived from the dynamics of `M`
+  (e.g. spectral separation), and how `H` is fixed relative to them.
+- **Switched backups:** a constraint `c2` that maintains `d` only after `c1`
+  fails leaves the maintenance rate of `d` unchanged under either single
+  knock-out. Detecting it needs contingent knock-outs in the line of
+  Halpern–Pearl actual causation (knock out `W`, then `W ∪ {c}`), whose cost
+  grows combinatorially in `|W|` and whose bound on `|W|` would be a new
+  residual parameter.
+- **Regulator search:** candidate regulators are sets of components, so an
+  exhaustive search is combinatorial; a restriction (single components,
+  minimal sets, a bounded size) has to be chosen and justified.
+- **Adaptation window** of the anticipation test: how long, relative to `H`,
+  the policy of `R` is given to adapt after the mechanism intervention.
+- Whether the knock-out graph of a coarse model equals the quotient of the
+  knock-out graph of a fine one. The coarse-graining results of §8 hold for
+  quotient graphs; applying them to measured graphs needs this equality or a
+  bound on its failure.
+- The scope of `M`. Whether an LLM is a constituent of a larger organization,
+  and whether a latent `3B` can be reactivated, depends on what `M` includes;
+  the theory must state which scope is the canonical one for a classification
+  question.
