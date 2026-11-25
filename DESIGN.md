@@ -15,8 +15,8 @@ and §10 what remains open.
 Everything else is derived from interventions on `M`:
 
 - **Closure:** strongly connected components of a measured maintenance graph.
-- **Regulation:** a subsystem whose removal leaves nominal operation intact and
-  removes compensation under perturbation.
+- **Regulation:** a subsystem whose removal leaves the constitutive processes
+  unchanged at the fast timescale and removes compensation under perturbation.
 - **Scrambling:** a counterfactual that cuts the dependence of the regulator's
   output on its input while preserving its statistics.
 
@@ -53,16 +53,20 @@ actions are Level 2 and are outside the core (§9).
   to an environment drawn from `E`. An environment drawn from `E` without
   intervention is **nominal**.
 - **Regulator** `R` (Bich et al. 2016): a set of components of `X` such that
-  - in nominal environments, `do(knockout R)` neither lowers the persistence
-    of `X` nor moves its processes beyond their nominal variability, and
-  - under some perturbation, some variable of `M` that the active states of
-    `X` act on returns toward its pre-perturbation distribution with `R`, and
-    does not under `do(knockout R)`.
+  - **decoupling:** `do(knockout R)` leaves the rates of the processes that
+    the constraints of `X` act on unchanged, within their nominal variability,
+    at the timescale `Δt_fast`, and
+  - **compensation:** under some perturbation, some variable of `M` that the
+    active states of `X` act on returns toward its pre-perturbation
+    distribution with `R`, and does not under `do(knockout R)`.
 
-  Regulation is second-order control by a subsystem dynamically decoupled from
-  the regime it modulates. A system whose only feedback is its own constitutive
-  flow (a flame consuming the oxygen that feeds it) has no regulator, because
-  no part of it can be removed while nominal operation stays intact.
+  The persistence of `X` over `H` may drop without `R`; that drop is what the
+  regulatory gain measures. Regulation is second-order control by a subsystem
+  dynamically decoupled from the regime it modulates. A forager whose
+  metabolism runs unchanged at `Δt_fast` without its foraging controller, and
+  starves over `H`, has a regulator. A system whose only feedback is its own
+  constitutive flow (a flame consuming the oxygen that feeds it) has none:
+  removing any part of it changes the combustion at once.
 - **Scrambling** `scr`: replace the mechanism of the output channel of `R` with
   its own marginal distribution. The output keeps its statistics, and its
   dependence on the input of `R` is cut (Kolchinsky & Wolpert 2018, applied to
@@ -72,12 +76,18 @@ actions are Level 2 and are outside the core (§9).
   It is **valid** only if `0 < P(O persists | scr(M), E) < 1`. Otherwise the
   verdict is `UNDETERMINED`, since floor and ceiling effects make the sign
   meaningless. A sign is decided only when its confidence interval excludes 0.
-- **Anticipation** `A` (Kenton et al. 2022): an intervention on the mechanism
-  that links the outputs of `R` to their future outcomes in the environment,
-  holding the statistics of the sensory states fixed, changes the policy of
-  `R` within the horizon. A reactive regulator, including one with memory or
-  a low-pass filter whose internal state predicts the environment, keeps its
-  policy under that intervention and is not anticipatory.
+- **Anticipation** `A`: the regulator selects its outputs through predictions
+  of their consequences. `R` contains variables indexed by candidate outputs
+  such that
+  - each covaries with the outcome its output would produce, measured by
+    intervening on that output in `M`, and
+  - intervening on the variable of an output, with the sensory states and the
+    other internal states fixed, changes whether that output is selected.
+
+  A planner with a fixed internal model and an agent that learns its model
+  both qualify. A reactive regulator, including one with memory or a low-pass
+  filter whose state predicts the environment, holds no output-indexed
+  prediction and does not.
 
 ## 3. Algorithm
 
@@ -90,9 +100,9 @@ input   M : intervenable causal model (components, mechanisms)
 1. C_M ← constraints of M                  (timescale separation)
 2. G   ← maintenance graph over C_M        (one knock-out per constraint)
 3. Os  ← SCCs of G with ≥ 2 constraints
-4. R   ← regulator of X                    (nominal and perturbed knock-outs)
+4. R   ← regulator of X                    (fast-timescale and perturbed knock-outs)
 5. ΔP, validity ← scrambling of R, estimated over E
-6. A   ← anticipation of R                 (mechanism intervention)
+6. A   ← anticipation of R                 (interventions on output-indexed predictions)
 7. verdict ← decision tree (§4)
 8. diagnostics ← episodic gain per episode or sub-environment of E (§4)
 ```
@@ -172,18 +182,38 @@ implementation is tested against that table.
 
 | Entity | Fields | Cardinality | Access | Writer | Source |
 |---|---|---|---|---|---|
-| Component | id, mechanism, timescales | tens to hundreds per `M` | read in bulk by every step | model `M` | assumed |
+| Component | id, mechanism, timescales | 5–30 constraints per reference model | read in bulk by every step | model `M` | given |
 | Environment | parameters, weight, perturbations | one distribution per run | read in bulk by steps 2, 4–6, 8 | input `E` | given |
 | Constraint set | component ids | one per `M` | read by steps 2–3 | step 1 | measured |
 | MaintenanceEdge | from, to, maintenance-rate drop, interval | ≤ n² per `M` | written in bulk by step 2, read by step 3 | step 2 | measured |
 | Organization | constraint ids | few per `M` | read by steps 5, 7, 8 | step 3 | derived |
 | Regulator | component ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
-| Trajectory | state per step | ~10³ episodes × 10²–10³ steps per condition | written once, read in bulk | simulator | assumed |
+| EpisodeOutcome | condition id, episode id, seed, persistence per constraint, maintenance rates, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 2, 4–6; read in bulk by steps 2–8 | simulator | given; episode count fixed by the pilot |
+| Trajectory sample | state per step | a few episodes per condition | written for debugging only | simulator | given |
 | Verdict | regime, phase, ΔP with interval, validity, A | one per `(M, E, X)` | exported as JSON | step 7 | derived |
 | Diagnostic | episode or sub-environment id, episodic gain with interval | one per episode or sub-environment | exported as JSON | step 8 | derived |
 
-Each datum has one writer. Trajectories are kept in flat per-condition arrays,
-never as object graphs, because every reader consumes them in bulk.
+Each datum has one writer. Full trajectories are not persisted: at n = 30 a
+condition holds about 72 MB of them and a model about 7 GB, while every step
+reads only per-episode outcomes. Episode outcomes are kept in flat
+per-condition arrays, never as object graphs, because every reader consumes
+them in bulk.
+
+**Scale.** The first target is a reference set of about twelve minimal models,
+one per row of the decision tree plus the edge cases of the definitions
+(parallel redundancy, filter versus planner, hijacking, coupling, turnover),
+each with a known expected verdict.
+
+- Each condition runs about 1,000 episodes over a horizon of 200–500 steps,
+  which decides the sign of `|ΔP| ≥ 0.05` at 95% in the worst case
+  (`N ≳ 0.5 · (1.96 / |ΔP|)²`).
+- A condition and its intervened counterpart (knock-out, scrambling, output
+  intervention) run on the same random numbers, so their difference is
+  paired.
+- A pilot on two models measures the cost per step and the variance of the
+  paired differences, and fixes the number of episodes and the horizon.
+- Estimated load: about `3n + 6` conditions per model, about 3·10⁷ steps for
+  n = 30, within the standard library.
 
 ## 7. Data flow
 
@@ -191,12 +221,13 @@ never as object graphs, because every reader consumes them in bulk.
 M, E ──▶ [1 timescales] ──C_M──▶ [2 knock-outs] ──G──▶ [3 SCC] ──Os────────────┐
                                                                                ▼
 M, E, X ──▶ [4 regulator] ──R──▶ [5 scrambling] ──ΔP, validity──────────▶ [7 tree] ──▶ Verdict
-                            └──▶ [6 mechanism intervention] ──A───────────────▲
-                    R, Os ──▶ [8 episodic gain] ──▶ Diagnostic
+                            └──▶ [6 output-indexed predictions] ──A───────────▲
+    EpisodeOutcome, R, Os ──▶ [8 episodic gain] ──▶ Diagnostic
 ```
 
-Writers: steps 1–6 each write only their own output; step 7 writes the
-Verdict; step 8 writes the Diagnostics.
+Steps 2 and 4–6 run the simulator, which writes the EpisodeOutcomes; each step
+reduces them to its own output. Steps 1–6 each write only that output; step 7
+writes the Verdict; step 8 writes the Diagnostics.
 
 ## 8. Artifacts
 
@@ -233,15 +264,18 @@ Probabilities, estimation and simulation live in Python.
 | The core is measured closure, a measured regulator and scrambling, replacing a chosen baseline policy, a chosen viability margin and a chosen formative envelope | Those choices let the modeller decide the verdict; measured closure and a canonical baseline make it a function of `M` and `E` |
 | `E` is input, and a verdict is relative to it, with `UNDETERMINED` when scrambling is invalid | Quantifying over all environments makes any regulator an agent in some environment; one-sided precariousness let a lethal environment hide the sign of `ΔP` |
 | Maintenance edges are measured on the maintenance rate, not on persistence | A persistence knock-out loses both edges of two constraints that maintain the same constraint in parallel, breaking closure in the most robust systems |
-| Regulation is second-order control: a subsystem removable under nominal conditions whose removal ends compensation under perturbation | Any state-dependent coupling changes external variables, so "scrambling changes something outside `X`" classed dissipative structures as Regime 3; naming a regulated target would reintroduce a chosen target |
-| Anticipation is the adaptation of the regulator's policy to an intervention on the action–outcome mechanism | Predictive information in the regulator or in the active states is also carried by memory and low-pass filters, which are reactive |
+| Regulation is second-order control: a subsystem whose removal leaves the constitutive processes unchanged at `Δt_fast` and ends compensation under perturbation | Any state-dependent coupling changes external variables, so "scrambling changes something outside `X`" classed dissipative structures as Regime 3; naming a regulated target would reintroduce a chosen target; a clause on persistence in nominal environments contradicted `ΔP > 0`, since in a precarious environment a regulator that matters lowers persistence when removed |
+| Anticipation is selection through output-indexed predictions of consequences | Predictive information in the regulator is also carried by memory and low-pass filters, which are reactive; adaptation to an intervention on the world's mechanism measures learning, classes fixed-model planners as non-anticipatory, and cannot be observed when the sensory statistics are held fixed |
 | The regime is dispositional over `E`; episodic diagnostics never change it | Normativity implies the possibility of failure; a trap or a sacrifice within `E` is an episode of an agent, not a change of regime |
 | Valuation `V` and viable selection are Level 2, outside the core | Keeps Level 1 minimal; the core separates adaptive from non-adaptive episodes, and Level 2 refines the non-adaptive ones |
+| The first simulation target is a reference set of minimal models with known verdicts, ~10³ paired episodes per condition, with episode count and horizon fixed by a pilot | The theory must classify known cases before scale; pairing on common random numbers lowers the variance of every intervened difference |
+| Episode outcomes are persisted; full trajectories only as a debugging sample | Every step reads per-episode outcomes; full trajectories cost about 7 GB per model at n = 30 |
 | All repository content is in English | One language for code, specification and manuscript |
 
 ## 10. Open questions
 
-- How `Δt_fast` and `Δt_maint` are derived from the dynamics of `M`
+- **Timescales**, a prerequisite of the constraint and regulator tests: how
+  `Δt_fast` and `Δt_maint` are derived from the dynamics of `M`
   (e.g. spectral separation), and how `H` is fixed relative to them.
 - **Switched backups:** a constraint `c2` that maintains `d` only after `c1`
   fails leaves the maintenance rate of `d` unchanged under either single
@@ -252,8 +286,10 @@ Probabilities, estimation and simulation live in Python.
 - **Regulator search:** candidate regulators are sets of components, so an
   exhaustive search is combinatorial; a restriction (single components,
   minimal sets, a bounded size) has to be chosen and justified.
-- **Adaptation window** of the anticipation test: how long, relative to `H`,
-  the policy of `R` is given to adapt after the mechanism intervention.
+- **Locating output-indexed predictions:** the anticipation test needs the
+  variables of `R` indexed by candidate outputs; in a distributed regulator
+  (a neural network) they may be implicit, and the search for them has to be
+  defined.
 - Whether the knock-out graph of a coarse model equals the quotient of the
   knock-out graph of a fine one. The coarse-graining results of §8 hold for
   quotient graphs; applying them to measured graphs needs this equality or a
