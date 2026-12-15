@@ -20,3 +20,6 @@ benchmarks/results/*_smoke.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Local work records
+.work/
