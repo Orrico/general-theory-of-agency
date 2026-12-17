@@ -4,14 +4,13 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 **decision** waits on a design choice before it can be planned.
 
 ## P1 — Design decisions the implementation needs
-- **decision:** the form of a model `M`: what a mechanism is (a table, a
-  formula, a bound on what it reads) and which class of models is admitted.
-  It settles whether timescales are given with a component, as the data
-  inventory says (`DESIGN.md` §6), or derived from the dynamics, as §10 says.
-  Prerequisite of the timescales and of the model interface.
 - **decision:** how `Δt_fast` and `Δt_maint` are derived from the dynamics of
   a model, and how the horizon `H` is fixed relative to them. Prerequisite of
   the constraint and regulator tests (`DESIGN.md` §10).
+- **decision:** whether a constraint that only protects another, slowing its
+  loss without raising its production, maintains it (`DESIGN.md` §10).
+  Prerequisite of the maintenance graph in Python and of the protocell in the
+  reference set.
 - **decision:** the finite family of perturbations and of acted-on variables
   that the compensation test ranges over, fixed by `(M, E, X, H)`. The
   definition says "under some perturbation" (`DESIGN.md` §2); without a finite
@@ -41,7 +40,7 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
   contractions).
 - Lean: the composition-monotonicity theorem.
 - Lean: export of the enumerated tree table for the Python conformance test.
-- Python: the model interface (components, mechanisms, timescales) and the
+- Python: the model interface (stocks, processes, signals) and the
   simulator that writes `EpisodeOutcome` arrays on paired random numbers.
 - Python: maintenance graph by knock-out on the maintenance rate.
 - Python: the regulator test (fast-timescale decoupling and compensation

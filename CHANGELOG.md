@@ -4,6 +4,13 @@ All notable changes to the **General Theory of Agency (GTA)** research program a
 Versioning follows a pre-publication `0.x` scheme: the formal paper will only be published at **`v1.0.0`** once experimental validation is mature.
 
 ## [Unreleased]
+### Design
+- **Form of a model:** `M` is a finite set of stocks, processes and signals
+  with declared reads (`DESIGN.md` §2). It replaces components with given
+  timescales: constraints and their timescales are now computed from `M`.
+  Persistence is holding at least one unit, and a knock-out holds a component
+  at zero.
+
 ### Corrected
 - **Claims of the `v0.6` artifacts:** `paper/manuscript_v0.6.md`,
   `spec/Simulation_Benchmarks_v0.6.md` and the header of `lean/GTA/Core.lean`

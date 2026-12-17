@@ -9,7 +9,8 @@ GTA classifies an **intervenable causal model** `M` of a system and its
 environment, relative to a **distribution of environments** `E`. It does not
 classify the world directly, in the same way thermodynamics is relative to a
 choice of macrostate. The one residual modelling parameter is the granularity
-(coarse-graining) and scope of `M`; §8 states what the theory proves about it
+(coarse-graining) and scope of `M`, which includes the unit a stock is counted
+in and how its processes are divided; §8 states what the theory proves about it
 and §10 what remains open.
 
 Everything else is derived from interventions on `M`:
@@ -28,11 +29,38 @@ actions are Level 2 and are outside the core (§9).
 
 ## 2. Definitions
 
-- **Constraint** (Montévil & Mossio 2015): a component of `M` that is conserved
-  at the timescale `Δt_fast` of the processes it acts on, and degrades at a
-  longer timescale `Δt_maint`. `C_M` is the set of constraints of `M`.
-- **Maintenance rate** of a constraint `d`: the rate at which `d` is produced
-  or repaired.
+- **Model** `M`: any finite set of stocks, processes and signals, each process
+  and signal with its reads declared.
+  - **Stock:** a whole number of units that only processes change (an enzyme,
+    energy, a part).
+  - **Process:** the stocks it consumes, the stocks it produces, the stocks and
+    signals it reads, and its rate as a function of those reads, per unit of
+    time.
+  - **Signal:** a value recomputed at every step as a function of the signals
+    and stocks it reads (a sensor, a memory, a neuron, a prediction). Zero
+    encodes its absence.
+
+  ```
+   stock c ┄┄ read ┄┄┐
+                     ▼
+   stock a ──────▶ process ──────▶ stock d ──────▶ loss process
+                     ▲
+   signal s ┄ read ┄┄┘      s = function(signals and stocks read, noise)
+  ```
+
+  A **component** is a stock or a signal. Noise is an input of the mechanisms,
+  drawn per episode, step and mechanism, so an intervention on one leaves the
+  random numbers of the others unchanged.
+- **Knock-out** `do(knockout c)`: the component `c` is held at zero.
+- **Persistence:** a stock persists over an interval iff it holds at least one
+  unit throughout it; an organization persists iff each of its constraints
+  does.
+- **Constraint** (Montévil & Mossio 2015): a stock that some process reads
+  without consuming, conserved at the timescale `Δt_fast` of the processes it
+  acts on, and degrading at a longer timescale `Δt_maint`. It is computed from
+  `M`, never declared. `C_M` is the set of constraints of `M`.
+- **Maintenance rate** of a constraint `d`: the units of `d` that processes
+  produce or repair per unit of time, with losses not subtracted.
 - **Maintenance graph** `G` over `C_M`: an edge `c → d` iff `do(knockout c)`
   lowers the maintenance rate of `d`. `G` is measured, never drawn. Measuring
   the rate, rather than the persistence of `d`, keeps the edges of constraints
@@ -105,7 +133,7 @@ actions are Level 2 and are outside the core (§9).
 ## 3. Algorithm
 
 ```
-input   M : intervenable causal model (components, mechanisms)
+input   M : intervenable causal model (stocks, processes, signals)
         E : distribution of environments (measured, not chosen)
         X : candidate entity (statistical delimitation)
         H : horizon, H ≥ Δt_maint
@@ -200,9 +228,11 @@ implementation is tested against that table.
 
 | Entity | Fields | Cardinality | Access | Writer | Source |
 |---|---|---|---|---|---|
-| Component | id, mechanism, timescales | 5–30 constraints per reference model | read in bulk by every step | model `M` | given |
+| Stock | id, initial units | 5–30 constraints per reference model | read in bulk by every step | model `M` | given |
+| Process | id, stocks consumed, stocks produced, reads, rate function | about two per stock | read in bulk by every step | model `M` | assumed |
+| Signal | id, reads, update function | few per reference model; one per unit in a neural regulator | read in bulk by every step | model `M` | assumed |
 | Environment | parameters, weight, perturbations | one distribution per run | read in bulk by steps 2, 4–6, 8 | input `E` | given |
-| Constraint set | component ids | one per `M` | read by steps 2–3 | step 1 | measured |
+| Constraint set | stock ids, timescales | one per `M` | read by steps 2–3 | step 1 | measured |
 | MaintenanceEdge | from, to, maintenance-rate drop, interval | ≤ n² per `M` | written in bulk by step 2, read by step 3 | step 2 | measured |
 | Organization | constraint ids | few per `M` | read by steps 5, 7, 8 | step 3 | derived |
 | Regulator | component ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
@@ -231,7 +261,9 @@ each with a known expected verdict.
 - A pilot on two models measures the cost per step and the variance of the
   paired differences, and fixes the number of episodes and the horizon.
 - Estimated load: about `3n + 6` conditions per model, about 3·10⁷ steps for
-  n = 30, within the standard library.
+  n = 30, within the standard library: at about 30 µs per step for 30 stocks
+  and 60 processes, some 15 minutes on one core. The cost per step comes from a
+  throwaway prototype that is not in the repository; the pilot replaces it.
 
 ## 7. Data flow
 
@@ -289,13 +321,26 @@ Probabilities, estimation and simulation live in Python.
 | The first simulation target is a reference set of minimal models with known verdicts, ~10³ paired episodes per condition, with episode count and horizon fixed by a pilot | The theory must classify known cases before scale; pairing on common random numbers lowers the variance of every intervened difference |
 | Episode outcomes are persisted; full trajectories only as a debugging sample | Every step reads per-episode outcomes; full trajectories cost about 7 GB per model at n = 30 |
 | The decision tree is a truth table whose rows partition the test outcomes, and the sign of a gain has four values at the resolution `ε` | Conditions written row by row overlapped (a transient also matched Regime 1; a bimetallic thermostat matched Regimes 1 and 3) and left a gap (a valid gain whose interval contains 0); a truly zero gain is decidable only against a resolution, and `ε` is the one the number of episodes already fixes |
+| `M` is a finite set of stocks, processes and signals with declared reads | A black-box simulator exposes neither rates nor flows; structural equations expose only the net change of a variable, which is zero at a steady state with or without a knock-out, so maintenance edges vanish. Processes separate production from loss, make the flows across a boundary explicit, and let constraints be computed instead of declared |
+| Stocks are counted in whole units, and persistence is holding at least one | A real-valued stock that decays never reaches zero, so persistence would need a threshold chosen by the modeller |
+| A knock-out holds a component at zero, and a signal encodes absence as zero | Freezing a component at its mean keeps part of its effect, and an absence value declared per signal would be one more modeller input |
+| Rates are per unit of time | With rates per step, the length of the step would change the verdict |
+| The reads of a mechanism are declared and their number is not bounded | Declared reads make the causal structure checkable; a bound would exclude real systems, and no bound is shown to make the regulator search complete |
 | All repository content is in English | One language for code, specification and manuscript |
 
 ## 10. Open questions
 
 - **Timescales**, a prerequisite of the constraint and regulator tests: how
   `Δt_fast` and `Δt_maint` are derived from the dynamics of `M`
-  (e.g. spectral separation), and how `H` is fixed relative to them.
+  (e.g. the ratio of a stock to its loss, or spectral separation), and how `H`
+  is fixed relative to them.
+- **Protection:** the maintenance rate counts production, so a constraint that
+  only slows the loss of `d` has no edge to it. A protocell whose membrane
+  retains its catalysts without raising their production may lose closure,
+  while §4 gives the minimal protocell as the example of Regime 4₀.
+- **Persistence of an entity** that has no constraints, such as a flame: §2
+  defines persistence for stocks and organizations, and the decision tree asks
+  it of `X`.
 - **Switched backups:** a constraint `c2` that maintains `d` only after `c1`
   fails leaves the maintenance rate of `d` unchanged under either single
   knock-out. Detecting it needs contingent knock-outs in the line of
