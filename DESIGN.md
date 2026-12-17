@@ -15,7 +15,8 @@ and §10 what remains open.
 
 Everything else is derived from interventions on `M`:
 
-- **Closure:** strongly connected components of a measured maintenance graph.
+- **Closure:** sets of constraints that maintain and produce one another in a
+  measured maintenance graph.
 - **Regulation:** a subsystem whose removal leaves the constitutive processes
   unchanged at the fast timescale and removes compensation under perturbation.
 - **Scrambling:** a counterfactual that cuts the dependence of the regulator's
@@ -75,16 +76,21 @@ actions are Level 2 and are outside the core (§9).
   constraints). If isolation never loses them, it is the same time with the
   production of those constraints cut. If nothing in `X` has a loss, `X`
   persists by inertia over any horizon.
-- **Maintenance rate** of a constraint `d`: the units of `d` that processes
+- **Production rate** of a constraint `d`: the units of `d` that processes
   produce or repair per unit of time, with losses not subtracted.
 - **Maintenance graph** `G` over `C_M`: an edge `c → d` iff `do(knockout c)`
-  lowers the maintenance rate of `d`. `G` is measured, never drawn. Measuring
-  the rate, rather than the persistence of `d`, keeps the edges of constraints
-  that maintain `d` in parallel: removing one of them lowers the rate even when
-  the other keeps `d` alive.
-- **Organization:** each strongly connected component of `G` with at least two
-  constraints is an organization `O`. A single self-maintaining constraint is
-  self-organization, not closure.
+  lowers the production rate of `d` (a **production edge**) or its mean units (a
+  **protection edge**, when the production rate does not fall). `G` is measured,
+  never drawn, and has loops: `c → c` is a production edge when `c` acts on its
+  own production. Measuring rates and units, rather than the persistence of `d`,
+  keeps the edges of constraints that maintain `d` in parallel: removing one of
+  them lowers both even when the other keeps `d` alive.
+- **Organization:** a set of constraints is **closed** iff it is strongly
+  connected by edges of `G` among its members and each member receives a
+  production edge from a member, itself included. An organization `O` is a
+  maximal closed set with at least two constraints. A single self-maintaining
+  constraint is self-organization, not closure; constraints that only protect
+  one another, such as the stones of an arch, are not closed.
 - **Entity** `X`: a statistical delimitation of `M` (internal, sensory, active
   and external states, as with a Markov blanket). An entity is input; an
   organization is computed. A Markov blanket delimits entities, never agency.
@@ -97,9 +103,10 @@ actions are Level 2 and are outside the core (§9).
   to an environment drawn from `E`. An environment drawn from `E` without
   intervention is **nominal**.
 - **Regulator** `R` (Bich et al. 2016): a set of components of `X` such that
-  - **decoupling:** `do(knockout R)` leaves the rates of the processes that
-    the constraints of `X` act on unchanged, within their nominal variability,
-    each over its own `Δt_fast`, and
+  - **decoupling:** `do(knockout R)` changes the mean rate of every internal
+    process of `X` by less than 10%, each over its own `Δt_fast`. A process is
+    **internal** iff it consumes and produces stocks, all of them of `X`; with
+    no internal process, as in a thermostat, the clause holds. And
   - **compensation:** under some perturbation, some variable of `M` that the
     active states of `X` act on returns toward its pre-perturbation
     distribution with `R`, and does not under `do(knockout R)`.
@@ -156,7 +163,7 @@ input   M : intervenable causal model (stocks, processes, signals)
 1. C_M ← constraints of M                  (turnover times)
    H   ← horizon of X                      (isolation)
 2. G   ← maintenance graph over C_M        (one knock-out per constraint)
-3. Os  ← SCCs of G with ≥ 2 constraints
+3. Os  ← maximal closed sets of G with ≥ 2 constraints
 4. R   ← regulator of X                    (fast-timescale and perturbed knock-outs)
 5. ΔP, validity ← scrambling of R, estimated over E
 6. A   ← anticipation of R                 (interventions on output-indexed predictions)
@@ -250,10 +257,10 @@ implementation is tested against that table.
 | Environment | parameters, weight, perturbations | one distribution per run | read in bulk by steps 1, 2, 4–6, 8 | input `E` | given |
 | Constraint set | stock ids, turnover times, separations | one per `M` | read by steps 2–4, 7 | step 1 | measured |
 | Horizon | time, isolation or cut production | one per `X` | read by steps 4–8 | step 1 | measured |
-| MaintenanceEdge | from, to, maintenance-rate drop, interval | ≤ n² per `M` | written in bulk by step 2, read by step 3 | step 2 | measured |
+| MaintenanceEdge | from, to, kind, drop in production rate and in units, intervals | ≤ n² per `M` | written in bulk by step 2, read by step 3 | step 2 | measured |
 | Organization | constraint ids | few per `M` | read by steps 5, 7, 8 | step 3 | derived |
 | Regulator | component ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
-| EpisodeOutcome | condition id, episode id, seed, mean units, loss and time of loss per stock, maintenance rates, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 1, 2, 4–6; read in bulk by steps 1–8 | simulator | given; episode count fixed by the pilot |
+| EpisodeOutcome | condition id, episode id, seed, mean units, production, loss and time of loss per stock, process rates over `Δt_fast`, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 1, 2, 4–6; read in bulk by steps 1–8 | simulator | given; episode count fixed by the pilot |
 | Trajectory sample | state per step | a few episodes per condition | written for debugging only | simulator | given |
 | Verdict | regime, phase, ΔP with interval, validity, A, lowest separation, H | one per `(M, E, X)` | exported as JSON | step 7 | derived |
 | Diagnostic | episode or sub-environment id, episodic gain with interval | one per episode or sub-environment | exported as JSON | step 8 | derived |
@@ -288,7 +295,7 @@ each with a known expected verdict.
 ## 7. Data flow
 
 ```
-M, E, X ──▶ [1 timescales] ──C_M──▶ [2 knock-outs] ──G──▶ [3 SCC] ──Os─────────┐
+M, E, X ──▶ [1 timescales] ──C_M──▶ [2 knock-outs] ──G──▶ [3 closed sets] ──Os─┐
                  └──H──▶ steps 4–8                                             ▼
 M, E, X ──▶ [4 regulator] ──R──▶ [5 scrambling] ──ΔP, validity──────────▶ [7 tree] ──▶ Verdict
                             └──▶ [6 output-indexed predictions] ──A───────────▲
@@ -303,25 +310,28 @@ step 7 writes the Verdict; step 8 writes the Diagnostics.
 
 | Artifact | Holds |
 |---|---|
-| `lean/` | Finite graphs, SCCs, the decision tree and its theorems; exports the enumerated tree table |
+| `lean/` | Finite graphs, closed sets, the decision tree and its theorems; exports the enumerated tree table |
 | `benchmarks/` | Simulators, knock-outs, scrambling, estimators, Verdict and Diagnostic export; tested against the Lean table |
 | `paper/` | The manuscript, built on the definitions of this document |
 
 Lean proves graph-level properties:
 
 - **Coarse-graining:**
-  - contracting a strongly connected block creates no new strongly connected
-    component, since a cycle through the block in the quotient lifts to a
-    cycle in the original graph;
+  - contracting a closed block creates no new organization, since a closed set
+    through the block in the quotient lifts to a closed set of the original
+    graph (the quotient keeps the kind of each edge, and its loops);
   - such a contraction preserves an organization iff the organization keeps at
     least two constraint nodes in the quotient;
-  - refining a node into a strongly connected block preserves every
-    organization;
+  - refining a node into a closed block preserves every organization;
+  - contracting a block that is strongly connected but not closed can create an
+    organization: with `a ⇄ r ⇄ b`, where `a` and `b` produce themselves and
+    nothing produces `r`, contracting `{a, r}` closes a set with `b`;
   - contracting a block that is not strongly connected can create closure that
     the original graph lacks (with `a → b → c`, contracting `{a, c}` closes a
     cycle with `b`). This is the precise sense in which coarse-graining is
     unsafe.
-- **Composition monotonicity:** adding edges only merges SCCs, so every
+- **Composition monotonicity:** a closed set stays closed when edges are added,
+  and two closed sets that share a member have a closed union, so every
   organization of `X` and of `B` lies within one of `X ⊕ B`.
 - **Tree soundness:** the tree is total and its regimes are mutually exclusive.
 
@@ -333,8 +343,9 @@ Probabilities, estimation and simulation live in Python.
 |---|---|
 | The core is measured closure, a measured regulator and scrambling, replacing a chosen baseline policy, a chosen viability margin and a chosen formative envelope | Those choices let the modeller decide the verdict; measured closure and a canonical baseline make it a function of `M` and `E` |
 | `E` is input, and a verdict is relative to it, with `UNDETERMINED` when scrambling is invalid | Quantifying over all environments makes any regulator an agent in some environment; one-sided precariousness let a lethal environment hide the sign of `ΔP` |
-| Maintenance edges are measured on the maintenance rate, not on persistence | A persistence knock-out loses both edges of two constraints that maintain the same constraint in parallel, breaking closure in the most robust systems |
-| Regulation is second-order control: a subsystem whose removal leaves the constitutive processes unchanged at `Δt_fast` and ends compensation under perturbation | Any state-dependent coupling changes external variables, so "scrambling changes something outside `X`" classed dissipative structures as Regime 3; naming a regulated target would reintroduce a chosen target; a clause on persistence in nominal environments contradicted `ΔP > 0`, since in a precarious environment a regulator that matters lowers persistence when removed |
+| Maintenance edges are measured on the production rate and the units, not on persistence | A persistence knock-out loses both edges of two constraints that maintain the same constraint in parallel, breaking closure in the most robust systems. Production alone misses protection: a protocell whose catalyst is made at the rate its food arrives loses the edge from the membrane that retains it. Units alone miss a constraint that both makes and degrades another |
+| Each constraint of an organization is produced by one of its members, and an organization is a maximal closed set | With protection edges, stones that shield one another would be an organization without producing anything. Requiring production of a whole strongly connected component instead would let a stone that shelters a cell undo the cell's organization. It gives up vesicles whose catalyst is supplied from outside |
+| Regulation is second-order control: a subsystem whose removal changes the internal processes of `X` by less than 10% over `Δt_fast` and ends compensation under perturbation | Any state-dependent coupling changes external variables, so "scrambling changes something outside `X`" classed dissipative structures as Regime 3; naming a regulated target would reintroduce a chosen target; a clause on persistence in nominal environments contradicted `ΔP > 0`, since in a precarious environment a regulator that matters lowers persistence when removed. A regulator changes at once the process it actuates, so a clause on every process the constraints act on rejected the thermostat, and covered no process of a flame, which has no constraints. Nominal variability as the margin let through a flame without its draft; 10% is a convention of the theory, never set per model |
 | Anticipation is selection through output-indexed predictions of consequences | Predictive information in the regulator is also carried by memory and low-pass filters, which are reactive; adaptation to an intervention on the world's mechanism measures learning, classes fixed-model planners as non-anticipatory, and cannot be observed when the sensory statistics are held fixed |
 | The regime is dispositional over `E`; episodic diagnostics never change it | Normativity implies the possibility of failure; a trap or a sacrifice within `E` is an episode of an agent, not a change of regime |
 | Valuation `V` and viable selection are Level 2, outside the core | Keeps Level 1 minimal; the core separates adaptive from non-adaptive episodes, and Level 2 refines the non-adaptive ones |
@@ -354,25 +365,18 @@ Probabilities, estimation and simulation live in Python.
 
 ## 10. Open questions
 
-- **Processes the decoupling clause covers**, a prerequisite of the regulator
-  test: a regulator changes at once the process it actuates, and §2 asks every
-  process that the constraints of `X` act on to stay unchanged. With its switch
-  knocked out, a thermostat whose heater belongs to `X` stops heating, so it has
-  no regulator by the letter of §2. Restricting the clause to the processes that
-  consume and produce only stocks of `X` is a candidate, not tested.
-- **Protection:** the maintenance rate counts production, so a constraint that
-  only slows the loss of `d` has no edge to it. A protocell whose membrane
-  retains its catalysts without raising their production may lose closure,
-  while §4 gives the minimal protocell as the example of Regime 4₀.
 - **Switched backups:** a constraint `c2` that maintains `d` only after `c1`
-  fails leaves the maintenance rate of `d` unchanged under either single
+  fails leaves the production and the units of `d` unchanged under either single
   knock-out. Detecting it needs contingent knock-outs in the line of
   Halpern–Pearl actual causation (knock out `W`, then `W ∪ {c}`), whose cost
   grows combinatorially in `|W|` and whose bound on `|W|` would be a new
   residual parameter.
 - **Regulator search:** candidate regulators are sets of components, so an
   exhaustive search is combinatorial; a restriction (single components,
-  minimal sets, a bounded size) has to be chosen and justified.
+  minimal sets, a bounded size) has to be chosen and justified. It also settles
+  which qualifying set is `R`: constraints that work at the boundary of `X`, such
+  as the heater of a thermostat or the transporter of a cell with a reserve, can
+  pass both clauses along with the controller.
 - **Locating output-indexed predictions:** the anticipation test needs the
   variables of `R` indexed by candidate outputs; in a distributed regulator
   (a neural network) they may be implicit, and the search for them has to be

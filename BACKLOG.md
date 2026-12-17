@@ -4,20 +4,15 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 **decision** waits on a design choice before it can be planned.
 
 ## P1 — Design decisions the implementation needs
-- **decision:** which processes a regulator must leave unchanged. By the letter
-  of `DESIGN.md` §2 a thermostat has no regulator, since its switch changes the
-  heating at once (§10). Candidate: only the processes internal to `X`.
-  Prerequisite of the regulator test and of the pilot on the thermostat.
-- **decision:** whether a constraint that only protects another, slowing its
-  loss without raising its production, maintains it (`DESIGN.md` §10).
-  Prerequisite of the maintenance graph in Python and of the protocell in the
-  reference set.
 - **decision:** the finite family of perturbations and of acted-on variables
   that the compensation test ranges over, fixed by `(M, E, X)`. The
   definition says "under some perturbation" (`DESIGN.md` §2); without a finite
-  family, the absence of a regulator can never be concluded.
+  family, the absence of a regulator can never be concluded. The perturbations
+  must be sustained: after a passing one, a heater that is always on lets the
+  room recover, and passes for a regulator.
 - **decision:** the restriction on the regulator search (single components,
-  minimal sets, a bounded size).
+  minimal sets, a bounded size), and which qualifying set is the regulator when
+  a heater or a transporter qualifies with its controller (`DESIGN.md` §10).
 - **decision:** how output-indexed predictions are located in a distributed
   regulator.
 - **decision:** the canonical scope of a model for a classification question
@@ -33,17 +28,18 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
   so not every coarse-graining can be admissible.
 
 ## P1 — Core implementation
-- Lean: finite graphs, strongly connected components and organizations
-  (`≥ 2` constraints), with the decision tree as an enumerable truth table.
+- Lean: finite graphs with production and protection edges, closed sets and
+  organizations (maximal, `≥ 2` constraints), with the decision tree as an
+  enumerable truth table.
 - Lean: the tree-soundness theorem (the rows partition the test outcomes).
 - Lean: the coarse-graining theorems of `DESIGN.md` §8 (contraction of a
-  strongly connected block, refinement, spurious closure under other
-  contractions).
-- Lean: the composition-monotonicity theorem.
+  closed block, refinement, spurious closure under other contractions).
+- Lean: the composition-monotonicity theorem (the union of closed sets that
+  share a member is closed).
 - Lean: export of the enumerated tree table for the Python conformance test.
 - Python: the model interface (stocks, processes, signals) and the
   simulator that writes `EpisodeOutcome` arrays on paired random numbers.
-- Python: maintenance graph by knock-out on the maintenance rate.
+- Python: maintenance graph by knock-out on the production rate and the units.
 - Python: the regulator test (fast-timescale decoupling and compensation
   under perturbation).
 - Python: scrambling of the regulator and the sign of a gain at resolution

@@ -26,9 +26,9 @@ verdict is a function of the model and the environments it lives in, not of
 choices made by whoever applies the theory:
 
 - **Closure.** Knock out each constraint of the system and measure which
-  others lose their maintenance. The strongly connected components of that
-  graph are the system's organizations; an agent is the fixed point of its own
-  maintenance, and its boundary is computed, not drawn.
+  others lose their maintenance. The sets of constraints that maintain and
+  produce one another are the system's organizations; an agent is the fixed
+  point of its own maintenance, and its boundary is computed, not drawn.
 - **Regulation.** A regulator is a part whose removal leaves the system's
   processes running at the fast timescale but ends its compensation under
   perturbation — second-order control, not mere feedback.

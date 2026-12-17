@@ -14,6 +14,14 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   constraint is separated by a factor of at least 10, and `H` is measured by
   isolating the entity. It replaces the horizon given as an input. Persistence
   is defined for entities, with or without constraints.
+- **Maintenance and organization:** a constraint that protects another, keeping
+  its units from falling, now maintains it, and an organization is a maximal
+  closed set, each member produced by a member. It replaces edges on production
+  alone and organizations as strongly connected components. The coarse-graining
+  theorems are restated for closed blocks.
+- **Decoupling of a regulator:** it covers the internal processes of the entity,
+  with a margin of 10%. It replaces the processes that the constraints act on,
+  within their nominal variability.
 
 ### Corrected
 - **Claims of the `v0.6` artifacts:** `paper/manuscript_v0.6.md`,
