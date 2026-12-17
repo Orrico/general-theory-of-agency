@@ -4,15 +4,16 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 **decision** waits on a design choice before it can be planned.
 
 ## P1 — Design decisions the implementation needs
-- **decision:** how `Δt_fast` and `Δt_maint` are derived from the dynamics of
-  a model, and how the horizon `H` is fixed relative to them. Prerequisite of
-  the constraint and regulator tests (`DESIGN.md` §10).
+- **decision:** which processes a regulator must leave unchanged. By the letter
+  of `DESIGN.md` §2 a thermostat has no regulator, since its switch changes the
+  heating at once (§10). Candidate: only the processes internal to `X`.
+  Prerequisite of the regulator test and of the pilot on the thermostat.
 - **decision:** whether a constraint that only protects another, slowing its
   loss without raising its production, maintains it (`DESIGN.md` §10).
   Prerequisite of the maintenance graph in Python and of the protocell in the
   reference set.
 - **decision:** the finite family of perturbations and of acted-on variables
-  that the compensation test ranges over, fixed by `(M, E, X, H)`. The
+  that the compensation test ranges over, fixed by `(M, E, X)`. The
   definition says "under some perturbation" (`DESIGN.md` §2); without a finite
   family, the absence of a regulator can never be concluded.
 - **decision:** the restriction on the regulator search (single components,
@@ -52,7 +53,7 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 - Python: conformance test of the decision tree against the Lean table.
 - Pilot on two models (thermostat, chemotactic bacterium): measure the cost
   per step and the variance of paired differences, then fix the number of
-  episodes and the horizon in `DESIGN.md` §6.
+  episodes and the length of the step in `DESIGN.md` §6.
 - Reference set of about twelve minimal models, each with its expected
   verdict, as the acceptance suite of the core.
 

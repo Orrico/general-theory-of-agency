@@ -54,11 +54,27 @@ actions are Level 2 and are outside the core (§9).
 - **Knock-out** `do(knockout c)`: the component `c` is held at zero.
 - **Persistence:** a stock persists over an interval iff it holds at least one
   unit throughout it; an organization persists iff each of its constraints
-  does.
-- **Constraint** (Montévil & Mossio 2015): a stock that some process reads
-  without consuming, conserved at the timescale `Δt_fast` of the processes it
-  acts on, and degrading at a longer timescale `Δt_maint`. It is computed from
-  `M`, never declared. `C_M` is the set of constraints of `M`.
+  does. An entity persists iff its organization does; without an organization,
+  iff each of its constraints does; without constraints, as long as any of its
+  stocks holds a unit.
+- **Turnover time** of a stock: its mean units divided by its mean loss rate, in
+  nominal operation; infinite when it has no loss.
+  - `Δt_fast` of a process: the shortest turnover time among the stocks it
+    consumes or produces.
+  - `Δt_maint` of a constraint: its own turnover time.
+- **Acting on:** a stock acts on a process that does not consume it iff the
+  process reads it, directly or through a chain of signals. A sensor acts on
+  what its signal drives.
+- **Constraint** (Montévil & Mossio 2015): a stock that acts on some process and
+  whose turnover time is at least 10 times the `Δt_fast` of that process. The
+  ratio is its **separation**. A constraint is computed from `M`, never
+  declared. `C_M` is the set of constraints of `M`.
+- **Horizon** `H` of an entity `X`: how long `X` lasts on what it already holds.
+  It is the time by which, with `X` isolated, every constraint of `X` that has a
+  loss is lost in 95% of the episodes (every stock, when `X` has no
+  constraints). If isolation never loses them, it is the same time with the
+  production of those constraints cut. If nothing in `X` has a loss, `X`
+  persists by inertia over any horizon.
 - **Maintenance rate** of a constraint `d`: the units of `d` that processes
   produce or repair per unit of time, with losses not subtracted.
 - **Maintenance graph** `G` over `C_M`: an edge `c → d` iff `do(knockout c)`
@@ -83,7 +99,7 @@ actions are Level 2 and are outside the core (§9).
 - **Regulator** `R` (Bich et al. 2016): a set of components of `X` such that
   - **decoupling:** `do(knockout R)` leaves the rates of the processes that
     the constraints of `X` act on unchanged, within their nominal variability,
-    at the timescale `Δt_fast`, and
+    each over its own `Δt_fast`, and
   - **compensation:** under some perturbation, some variable of `M` that the
     active states of `X` act on returns toward its pre-perturbation
     distribution with `R`, and does not under `do(knockout R)`.
@@ -136,9 +152,9 @@ actions are Level 2 and are outside the core (§9).
 input   M : intervenable causal model (stocks, processes, signals)
         E : distribution of environments (measured, not chosen)
         X : candidate entity (statistical delimitation)
-        H : horizon, H ≥ Δt_maint
 
-1. C_M ← constraints of M                  (timescale separation)
+1. C_M ← constraints of M                  (turnover times)
+   H   ← horizon of X                      (isolation)
 2. G   ← maintenance graph over C_M        (one knock-out per constraint)
 3. Os  ← SCCs of G with ≥ 2 constraints
 4. R   ← regulator of X                    (fast-timescale and perturbed knock-outs)
@@ -156,7 +172,7 @@ separate property of the current state.
 The rows partition the space of test outcomes: each combination matches
 exactly one row. `—` means any value.
 
-| `X` persists over `Δt_maint` | some `O ⊆ C_X` | regulator | isolation lowers persistence | regulatory gain | Regime |
+| `X` persists over `H` | some `O ⊆ C_X` | regulator | isolation lowers persistence | regulatory gain | Regime |
 |---|---|---|---|---|---|
 | no | — | — | — | — | transient phenomenon |
 | yes | no | no | no | — | **1** passive |
@@ -231,18 +247,19 @@ implementation is tested against that table.
 | Stock | id, initial units | 5–30 constraints per reference model | read in bulk by every step | model `M` | given |
 | Process | id, stocks consumed, stocks produced, reads, rate function | about two per stock | read in bulk by every step | model `M` | assumed |
 | Signal | id, reads, update function | few per reference model; one per unit in a neural regulator | read in bulk by every step | model `M` | assumed |
-| Environment | parameters, weight, perturbations | one distribution per run | read in bulk by steps 2, 4–6, 8 | input `E` | given |
-| Constraint set | stock ids, timescales | one per `M` | read by steps 2–3 | step 1 | measured |
+| Environment | parameters, weight, perturbations | one distribution per run | read in bulk by steps 1, 2, 4–6, 8 | input `E` | given |
+| Constraint set | stock ids, turnover times, separations | one per `M` | read by steps 2–4, 7 | step 1 | measured |
+| Horizon | time, isolation or cut production | one per `X` | read by steps 4–8 | step 1 | measured |
 | MaintenanceEdge | from, to, maintenance-rate drop, interval | ≤ n² per `M` | written in bulk by step 2, read by step 3 | step 2 | measured |
 | Organization | constraint ids | few per `M` | read by steps 5, 7, 8 | step 3 | derived |
 | Regulator | component ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
-| EpisodeOutcome | condition id, episode id, seed, persistence per constraint, maintenance rates, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 2, 4–6; read in bulk by steps 2–8 | simulator | given; episode count fixed by the pilot |
+| EpisodeOutcome | condition id, episode id, seed, mean units, loss and time of loss per stock, maintenance rates, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 1, 2, 4–6; read in bulk by steps 1–8 | simulator | given; episode count fixed by the pilot |
 | Trajectory sample | state per step | a few episodes per condition | written for debugging only | simulator | given |
-| Verdict | regime, phase, ΔP with interval, validity, A | one per `(M, E, X)` | exported as JSON | step 7 | derived |
+| Verdict | regime, phase, ΔP with interval, validity, A, lowest separation, H | one per `(M, E, X)` | exported as JSON | step 7 | derived |
 | Diagnostic | episode or sub-environment id, episodic gain with interval | one per episode or sub-environment | exported as JSON | step 8 | derived |
 
 Each datum has one writer. Full trajectories are not persisted: at n = 30 a
-condition holds about 72 MB of them and a model about 7 GB, while every step
+condition holds about 1.2 GB of them and a model about 115 GB, while every step
 reads only per-episode outcomes. Episode outcomes are kept in flat
 per-condition arrays, never as object graphs, because every reader consumes
 them in bulk.
@@ -252,32 +269,35 @@ one per row of the decision tree plus the edge cases of the definitions
 (parallel redundancy, filter versus planner, hijacking, coupling, turnover),
 each with a known expected verdict.
 
-- Each condition runs about 1,000 episodes over a horizon of 200–500 steps,
-  which sets the resolution `ε = 0.05` of §2 at 95% in the worst case
+- Each condition runs about 1,000 episodes over the measured horizon, assumed
+  to be about 5,000 steps. The number of episodes sets the resolution
+  `ε = 0.05` of §2 at 95% in the worst case
   (`N ≳ 0.5 · (1.96 / |ΔP|)²`).
 - A condition and its intervened counterpart (knock-out, scrambling, output
   intervention) run on the same random numbers, so their difference is
   paired.
 - A pilot on two models measures the cost per step and the variance of the
-  paired differences, and fixes the number of episodes and the horizon.
-- Estimated load: about `3n + 6` conditions per model, about 3·10⁷ steps for
+  paired differences, and fixes the number of episodes and the length of the
+  step, which must be shorter than the shortest `Δt_fast`.
+- Estimated load: about `3n + 6` conditions per model, about 5·10⁸ steps for
   n = 30, within the standard library: at about 30 µs per step for 30 stocks
-  and 60 processes, some 15 minutes on one core. The cost per step comes from a
-  throwaway prototype that is not in the repository; the pilot replaces it.
+  and 60 processes, some 4 hours on one core. The cost per step and the steps
+  per horizon come from throwaway prototypes that are not in the repository; the
+  pilot replaces them.
 
 ## 7. Data flow
 
 ```
-M, E ──▶ [1 timescales] ──C_M──▶ [2 knock-outs] ──G──▶ [3 SCC] ──Os────────────┐
-                                                                               ▼
+M, E, X ──▶ [1 timescales] ──C_M──▶ [2 knock-outs] ──G──▶ [3 SCC] ──Os─────────┐
+                 └──H──▶ steps 4–8                                             ▼
 M, E, X ──▶ [4 regulator] ──R──▶ [5 scrambling] ──ΔP, validity──────────▶ [7 tree] ──▶ Verdict
                             └──▶ [6 output-indexed predictions] ──A───────────▲
     EpisodeOutcome, R, Os ──▶ [8 episodic gain] ──▶ Diagnostic
 ```
 
-Steps 2 and 4–6 run the simulator, which writes the EpisodeOutcomes; each step
-reduces them to its own output. Steps 1–6 each write only that output; step 7
-writes the Verdict; step 8 writes the Diagnostics.
+Steps 1, 2 and 4–6 run the simulator, which writes the EpisodeOutcomes; each
+step reduces them to its own output. Steps 1–6 each write only that output;
+step 7 writes the Verdict; step 8 writes the Diagnostics.
 
 ## 8. Artifacts
 
@@ -318,29 +338,32 @@ Probabilities, estimation and simulation live in Python.
 | Anticipation is selection through output-indexed predictions of consequences | Predictive information in the regulator is also carried by memory and low-pass filters, which are reactive; adaptation to an intervention on the world's mechanism measures learning, classes fixed-model planners as non-anticipatory, and cannot be observed when the sensory statistics are held fixed |
 | The regime is dispositional over `E`; episodic diagnostics never change it | Normativity implies the possibility of failure; a trap or a sacrifice within `E` is an episode of an agent, not a change of regime |
 | Valuation `V` and viable selection are Level 2, outside the core | Keeps Level 1 minimal; the core separates adaptive from non-adaptive episodes, and Level 2 refines the non-adaptive ones |
-| The first simulation target is a reference set of minimal models with known verdicts, ~10³ paired episodes per condition, with episode count and horizon fixed by a pilot | The theory must classify known cases before scale; pairing on common random numbers lowers the variance of every intervened difference |
-| Episode outcomes are persisted; full trajectories only as a debugging sample | Every step reads per-episode outcomes; full trajectories cost about 7 GB per model at n = 30 |
+| The first simulation target is a reference set of minimal models with known verdicts, ~10³ paired episodes per condition, with episode count fixed by a pilot | The theory must classify known cases before scale; pairing on common random numbers lowers the variance of every intervened difference |
+| Episode outcomes are persisted; full trajectories only as a debugging sample | Every step reads per-episode outcomes; full trajectories cost about 115 GB per model at n = 30 |
 | The decision tree is a truth table whose rows partition the test outcomes, and the sign of a gain has four values at the resolution `ε` | Conditions written row by row overlapped (a transient also matched Regime 1; a bimetallic thermostat matched Regimes 1 and 3) and left a gap (a valid gain whose interval contains 0); a truly zero gain is decidable only against a resolution, and `ε` is the one the number of episodes already fixes |
 | `M` is a finite set of stocks, processes and signals with declared reads | A black-box simulator exposes neither rates nor flows; structural equations expose only the net change of a variable, which is zero at a steady state with or without a knock-out, so maintenance edges vanish. Processes separate production from loss, make the flows across a boundary explicit, and let constraints be computed instead of declared |
 | Stocks are counted in whole units, and persistence is holding at least one | A real-valued stock that decays never reaches zero, so persistence would need a threshold chosen by the modeller |
 | A knock-out holds a component at zero, and a signal encodes absence as zero | Freezing a component at its mean keeps part of its effect, and an absence value declared per signal would be one more modeller input |
 | Rates are per unit of time | With rates per step, the length of the step would change the verdict |
+| Timescales are turnover times measured in nominal operation | Spectral separation gives modes that mix stocks, so no timescale belongs to one constraint, and it needs derivatives that switching signals do not have |
+| A constraint is separated by a factor of at least 10, the same for every model, and the verdict reports the separation | With "longer" alone, the heat of a flame counts as a constraint of the flow that renews it. The factor is a convention of the theory, never set per model. It gives up coarse models: a constraint that acts only on a slow reserve is missed until the fast intermediate is modelled |
+| `H` is measured, as the time `X` lasts on what it already holds, instead of given | Over one turnover time everything persists by inertia and no test tells anything apart; a given horizon would let the modeller move the verdict. Cutting production alone ignores the reserves of `X`, which still keep it alive at that time |
+| Persistence of an entity is asked of its organization, else of its constraints, else of its stocks | A flame has no constraints but outlasts what it holds, and a discharge does not; one definition has to separate them |
 | The reads of a mechanism are declared and their number is not bounded | Declared reads make the causal structure checkable; a bound would exclude real systems, and no bound is shown to make the regulator search complete |
 | All repository content is in English | One language for code, specification and manuscript |
 
 ## 10. Open questions
 
-- **Timescales**, a prerequisite of the constraint and regulator tests: how
-  `Δt_fast` and `Δt_maint` are derived from the dynamics of `M`
-  (e.g. the ratio of a stock to its loss, or spectral separation), and how `H`
-  is fixed relative to them.
+- **Processes the decoupling clause covers**, a prerequisite of the regulator
+  test: a regulator changes at once the process it actuates, and §2 asks every
+  process that the constraints of `X` act on to stay unchanged. With its switch
+  knocked out, a thermostat whose heater belongs to `X` stops heating, so it has
+  no regulator by the letter of §2. Restricting the clause to the processes that
+  consume and produce only stocks of `X` is a candidate, not tested.
 - **Protection:** the maintenance rate counts production, so a constraint that
   only slows the loss of `d` has no edge to it. A protocell whose membrane
   retains its catalysts without raising their production may lose closure,
   while §4 gives the minimal protocell as the example of Regime 4₀.
-- **Persistence of an entity** that has no constraints, such as a flame: §2
-  defines persistence for stocks and organizations, and the decision tree asks
-  it of `X`.
 - **Switched backups:** a constraint `c2` that maintains `d` only after `c1`
   fails leaves the maintenance rate of `d` unchanged under either single
   knock-out. Detecting it needs contingent knock-outs in the line of

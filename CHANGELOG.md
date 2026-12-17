@@ -10,6 +10,10 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   timescales: constraints and their timescales are now computed from `M`.
   Persistence is holding at least one unit, and a knock-out holds a component
   at zero.
+- **Timescales and horizon:** `Δt_fast` and `Δt_maint` are turnover times, a
+  constraint is separated by a factor of at least 10, and `H` is measured by
+  isolating the entity. It replaces the horizon given as an input. Persistence
+  is defined for entities, with or without constraints.
 
 ### Corrected
 - **Claims of the `v0.6` artifacts:** `paper/manuscript_v0.6.md`,
