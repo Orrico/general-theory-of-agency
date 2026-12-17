@@ -1,7 +1,7 @@
 /-!
 # GTA_Core_v0.6.lean — Formalização Estrutural Blindada da GTA Core v0.6
 Associated Specification: GTA - General Theory of Agency Core v0.6.md
-Sem dependências externas (apenas `Init` do Lean 4; nenhum `sorry`).
+Sem dependências externas (apenas `Init` do Lean 4). Não compila: a prova do Teorema 11 falha.
 
 Evoluções formais consolidadas na v0.6 (resolvendo booleanos primitivos e lacunas):
   1. Organização Constitutiva Algébrica F_t = ⟨P_t, C_t, G_t⟩ com ciclo fechado de manutenção SCC_C(G_t)
@@ -10,7 +10,7 @@ Evoluções formais consolidadas na v0.6 (resolvendo booleanos primitivos e lacu
   4. Assimetria Organizacional do Meio de Reativação (abioticPhysical [strict] vs. universalRegime3 [hosted] vs. hijackedHostRegime4 [vírion isolado → Regime 1])
   5. Acoplamentos intra-regime 4↔4 (Seção 6.2.1) + Sequestro Organizacional Inter-Regime 1↪4 (Seção 6.2.2)
   6. Agência Composta, Apoptose e Substituição Somática Integral (100% turnover) (Seções 6 e 6.1)
-  7. 12 teoremas estruturais + testemunhas concretas verificados sem nenhum `sorry`
+  7. 12 teoremas estruturais + testemunhas concretas; o Teorema 12 e `baselineCollective_survives_100pct_turnover` dependem do 11, não provado
 -/
 
 namespace GTA_Core_v0_6

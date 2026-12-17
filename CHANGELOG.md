@@ -3,6 +3,15 @@
 All notable changes to the **General Theory of Agency (GTA)** research program are documented here.
 Versioning follows a pre-publication `0.x` scheme: the formal paper will only be published at **`v1.0.0`** once experimental validation is mature.
 
+## [Unreleased]
+### Corrected
+- **Claims of the `v0.6` artifacts:** `paper/manuscript_v0.6.md`,
+  `spec/Simulation_Benchmarks_v0.6.md` and the header of `lean/GTA/Core.lean`
+  no longer claim 12 zero-sorry theorems: `lake build` fails at Theorem 11, and
+  Theorem 12 and `baselineCollective_survives_100pct_turnover` depend on it.
+  The v1–v5 results are stated as reported and not reproducible from the
+  repository, which does not hold their scripts.
+
 ## [0.7.0] - 2026-11-25
 ### Redesign of the formal core
 - **`DESIGN.md`:** new core of the theory. A model is classified by measured

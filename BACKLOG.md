@@ -3,16 +3,6 @@
 Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 **decision** waits on a design choice before it can be planned.
 
-## P0 — Correct the claims in force
-- Remove or qualify the claim of "12 zero-sorry theorems" in the abstract and
-  §1 and §7 of `paper/manuscript_v0.6.md` and in the header of
-  `lean/GTA/Core.lean`: `lake build` fails at `lean/GTA/Core.lean:658`
-  (Theorem 11), and Theorem 12 and `baselineCollective_survives_100pct_turnover`
-  depend on it.
-- Qualify the v1–v5 results in `paper/manuscript_v0.6.md` and
-  `spec/Simulation_Benchmarks_v0.6.md` as not reproducible from the
-  repository until their scripts are committed.
-
 ## P1 — Design decisions the implementation needs
 - **decision:** how `Δt_fast` and `Δt_maint` are derived from the dynamics of
   a model, and how the horizon `H` is fixed relative to them. Prerequisite of

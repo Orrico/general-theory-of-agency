@@ -1,8 +1,8 @@
 ### GTA Core v0.6 — Proof-of-Concept Simulation Benchmarks & Validation Roadmap
 
 **Associated Specification:** `GTA - General Theory of Agency Core v0.6.md` (Hardened Formal Core — Pre-Publication)  
-**Machine-Checked Complement:** `lean/GTA/Core.lean` (`GTA_Core_v0.6.lean`, 12 structural theorems in pure Lean 4)  
-**Executed Baseline Scripts:** `atg_viability_sim.py` (v1), `atg_viability_sim_v2.py` (v2), `atg_viability_sim_v3.py` (v3), `atg_viability_sim_v4.py` (v4), `atg_collective_sim_v5.py` (v5)  
+**Lean Complement:** `lean/GTA/Core.lean` (`GTA_Core_v0.6.lean`, 12 structural theorems in pure Lean 4; the build fails at Theorem 11, on which Theorem 12 depends)  
+**Baseline Scripts (not in the repository):** `atg_viability_sim.py` (v1), `atg_viability_sim_v2.py` (v2), `atg_viability_sim_v3.py` (v3), `atg_viability_sim_v4.py` (v4), `atg_collective_sim_v5.py` (v5)  
 **Implemented Extension Suite (Ready for Local Execution):** `benchmarks/gta_benchmarks_v6_v10.py` (v6–v10, zero-dependency Python 3.10+ with DOD JSON export)  
 **Epistemic Scope:** Illustrative proof-of-concept demonstrations of internal consistency, operationalizability, and formal demarcation under controlled dynamics (aligned with Section 11.3 of GTA Core v0.6 and Bruineberg et al., 2022). *Synthetic execution tables for v6–v10 are intentionally left unpopulated until full local runs are committed to `benchmarks/results/`.*
 
@@ -10,20 +10,20 @@
 
 | Benchmark | Status | Core GTA v0.6 Construct Demonstrated | Key Metric / Diagnostic |
 | ------ | ------ | ------ | ------ |
-| **Exp. 1 (v1)** | Executed | Non-trivial precariousness inside formative envelope $\mathcal{E}_A$ ($\mathbb{P}_{\pi_0} \le 1-\delta$) | Saturation of $\Delta \mathbb{P}_{\Omega} = 0$ under zero-precariousness abundance |
-| **Exp. 2 (v2)** | Executed | Dispositional viability gain ($\Delta \mathbb{P}_{\Omega} > 0$) against free substrate baseline ($\pi_0$) | $\Delta \mathbb{P}_{\Omega}([11,40]) = +0.7804$ (vs. static) / $+0.6875$ (vs. random) |
-| **Exp. 3 (v3)** | Executed | Minimal trajectory history ($\mathcal{H}_t$) without predictive model $P$ or valuation $V$ | Marginal gain in 4A (140.40 → 141.33 steps), motivating Level 2 deliberation |
-| **Exp. 4 (v4)** | Executed | Ontological Axis demarcation: **3A** (Extrinsic Regulator) vs. **4A** (Basal Intrinsic Agent) | 3A Temp Error 1.04 with 0.00% self-survival vs. 4A 99.33% self-survival |
-| **Exp. 5 (v5)** | Executed | Composite Agency ($\Omega_C$), bidirectional closure, and extractive sub-unit attrition | 0.00% (aggregation) vs. 95.20% (extractive tax) vs. 99.60% (composite) |
+| **Exp. 1 (v1)** | Reported, not reproducible | Non-trivial precariousness inside formative envelope $\mathcal{E}_A$ ($\mathbb{P}_{\pi_0} \le 1-\delta$) | Saturation of $\Delta \mathbb{P}_{\Omega} = 0$ under zero-precariousness abundance |
+| **Exp. 2 (v2)** | Reported, not reproducible | Dispositional viability gain ($\Delta \mathbb{P}_{\Omega} > 0$) against free substrate baseline ($\pi_0$) | $\Delta \mathbb{P}_{\Omega}([11,40]) = +0.7804$ (vs. static) / $+0.6875$ (vs. random) |
+| **Exp. 3 (v3)** | Reported, not reproducible | Minimal trajectory history ($\mathcal{H}_t$) without predictive model $P$ or valuation $V$ | Marginal gain in 4A (140.40 → 141.33 steps), motivating Level 2 deliberation |
+| **Exp. 4 (v4)** | Reported, not reproducible | Ontological Axis demarcation: **3A** (Extrinsic Regulator) vs. **4A** (Basal Intrinsic Agent) | 3A Temp Error 1.04 with 0.00% self-survival vs. 4A 99.33% self-survival |
+| **Exp. 5 (v5)** | Reported, not reproducible | Composite Agency ($\Omega_C$), bidirectional closure, and extractive sub-unit attrition | 0.00% (aggregation) vs. 95.20% (extractive tax) vs. 99.60% (composite) |
 | **Bench. 6 (v6)** | Coded (`gta_benchmarks_v6_v10.py`) | Full 2×2 Orthogonal Taxonomy (**3A/3B/4A/4B**), $\operatorname{SCC}_{\mathcal{C}}(\mathcal{G}_t)$, $\operatorname{do}(\hat{\mu}_t)$ probe, and $\mathcal{A}^{\text{ext}}$ vs. $\mathcal{A}^{\Omega}$ | High $V_{\text{ext}}$ in 3B with `do(mu_hat)=False` & $\Delta \mathbb{P}_{\Omega} \le 0$ vs. 4B `do(mu_hat)=True` & $\Delta \mathbb{P}_{\Omega} > 0$ |
 | **Bench. 7 (v7)** | Coded (`gta_benchmarks_v6_v10.py`) | Episodic diagnostics in certified 4B: Adaptive, Pathological (fidelity/plasticity), and Value-Subordinated ($V \succ \Omega_{\text{self}}$) | $\Delta \mathbb{P}_{\Omega}(\pi \mid E_t) \le 0$ under noise, sensory trap, or altruistic override $\mathcal{A}(S_t)$ |
 | **Bench. 8 (v8)** | Coded (`gta_benchmarks_v6_v10.py`) | Operational Phases ($\phi_t$) & **v0.6 Reactivation Asymmetry** (`ABIOTIC_R12`, `UNIVERSAL_R3`, `HIJACK_R4`) | 4A-Latent (strict) & 4B-Latent[hosted] survive drought; non-latent $\to$ EXTINCT; virion inert |
 | **Bench. 9 (v9)** | Coded (`gta_benchmarks_v6_v10.py`) | Dynamic Viability Plasticity ($\Omega_{\text{self}}(t) = \Omega(\mathcal{F}_t)$ + DoF traversal) & Stress-Perturbation Falsification | Plastic 4A survives $R_1 \to R_2$ shift; perturbations falsify $\hat{\Omega}_{\text{tight}}/\hat{\Omega}_{\text{loose}}$ and corroborate $\Omega_{\text{true}}$ |
 | **Bench. 10 (v10)** | Coded (`gta_benchmarks_v6_v10.py`) | Signed couplings $\Delta \mathbb{P}_{\Omega}(A \to B)$, **v0.6 Inter-Regime Hijacking (1↪4)**, & **100% Somatic Turnover / Apoptosis** | Mutualism ($+/+$), Parasitism ($-/+$), Commensalism ($\approx 0/+$), Hijacking ($\Delta \mathbb{P}<0$, rep gain $>0$), 100% turnover |
 
-#### Part I: Executed Baseline Proof-of-Concept Suite (v1–v5)
+#### Part I: Reported Baseline Proof-of-Concept Suite (v1–v5)
 
-All numerical results below reproduce the exact outputs of the executed Monte Carlo scripts (v1–v5), indexed to the hardened notation of **GTA Core v0.6**.
+The numerical results below are reported from runs of the Monte Carlo scripts v1–v5, indexed to the hardened notation of **GTA Core v0.6**. They cannot be reproduced from the repository: the scripts are not in it.
 
 ##### Experiments 1 & 2: Precariousness of $\mathcal{E}_A$ and Counterfactual Closure (v1 & v2)
 * **Setup:** 1D ring grid ($N = 36$ cells), $T = 200$ steps, 300 episodes/policy, $\omega_{\text{self},1}(S_t) = e_t > 0$. `v1` tests zero-precariousness abundance (`regen_rate = 0.22`, no hazards); `v2` tests a qualified precarious envelope (`regen_rate = 0.08`, 12% hazards `-3.5`, cost `1.15/step`).
