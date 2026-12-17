@@ -4,15 +4,33 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 **decision** waits on a design choice before it can be planned.
 
 ## P1 — Design decisions the implementation needs
+- **decision:** the form of a model `M`: what a mechanism is (a table, a
+  formula, a bound on what it reads) and which class of models is admitted.
+  It settles whether timescales are given with a component, as the data
+  inventory says (`DESIGN.md` §6), or derived from the dynamics, as §10 says.
+  Prerequisite of the timescales and of the model interface.
 - **decision:** how `Δt_fast` and `Δt_maint` are derived from the dynamics of
   a model, and how the horizon `H` is fixed relative to them. Prerequisite of
   the constraint and regulator tests (`DESIGN.md` §10).
+- **decision:** the finite family of perturbations and of acted-on variables
+  that the compensation test ranges over, fixed by `(M, E, X, H)`. The
+  definition says "under some perturbation" (`DESIGN.md` §2); without a finite
+  family, the absence of a regulator can never be concluded.
 - **decision:** the restriction on the regulator search (single components,
   minimal sets, a bounded size).
 - **decision:** how output-indexed predictions are located in a distributed
   regulator.
 - **decision:** the canonical scope of a model for a classification question
   (when an LLM is a constituent of a larger organization).
+- **decision:** the outcome of an undecided test. The persistence, isolation
+  and regulator tests are statistical, but enter the decision tree as yes or
+  no; only the regulatory gain can be undecided (`DESIGN.md` §4). Prerequisite
+  of the decision tree in Lean.
+- **decision:** observer independence as invariance, to be recorded in
+  `DESIGN.md` §1: a verdict holds only if it survives every admissible
+  description of the same system. Which descriptions are admissible is open.
+  Contracting a whole organization into one node removes it (`DESIGN.md` §8),
+  so not every coarse-graining can be admissible.
 
 ## P1 — Core implementation
 - Lean: finite graphs, strongly connected components and organizations
