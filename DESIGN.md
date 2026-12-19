@@ -94,9 +94,8 @@ actions are Level 2 and are outside the core (§9).
 - **Entity** `X`: a statistical delimitation of `M` (internal, sensory, active
   and external states, as with a Markov blanket). An entity is input; an
   organization is computed. A Markov blanket delimits entities, never agency.
-- **Agent:** an entity `X` with an organization `O ⊆ C_X`. The agent's
-  boundary is `O`. An entity whose constraints meet some `O` without containing
-  one is a **constituent** of that organization.
+- **Constituent** of an organization: an entity whose constraints meet some `O`
+  without containing one.
 - **Isolation test:** `do(cut every flow across the boundary of X)`. `X` is
   self-sustained by flows iff isolation lowers `P(X persists over H)`.
 - **Perturbation:** an intervention on an environment variable of `M`, applied
@@ -158,6 +157,19 @@ actions are Level 2 and are outside the core (§9).
   both qualify. A reactive regulator, including one with memory or a low-pass
   filter whose state predicts the environment, holds no output-indexed
   prediction and does not.
+- **Agent:** an entity `X` that persists over `H` and has a regulator, when the
+  end or the choice is its own. The **end** is its own iff the regulation sustains its own organization:
+  `X` has some `O ⊆ C_X` and the regulatory gain is positive. The **choice** is
+  its own iff the regulator anticipates (`A`). Neither supposes consciousness.
+  - **Intrinsic agent:** the end is its own, whether it anticipates or not. Its
+    boundary is `O`, which is computed.
+  - **Instrumental agent:** only the choice is its own, whether it has an
+    organization or not. Its boundary is `X`, which is input, so a verdict on it
+    depends on where the modeller delimits the entity.
+
+  A regulator with neither is a **reactive regulator** (a thermostat). An entity
+  with an organization that is not an agent is a **precursor** (a minimal
+  protocell).
 
 ## 3. Algorithm
 
@@ -185,20 +197,31 @@ separate property of the current state.
 The rows partition the space of test outcomes: each combination matches
 exactly one row. `—` means any value.
 
-| `X` persists over `H` | some `O ⊆ C_X` | regulator | isolation lowers persistence | regulatory gain | Regime |
-|---|---|---|---|---|---|
-| no | — | — | — | — | transient phenomenon |
-| yes | no | no | no | — | **1** passive |
-| yes | no | no | yes | — | **2** dissipative |
-| yes | no | yes | — | — | **3**: `3B` if `A`, else `3A` |
-| yes | yes | no | — | — | **4₀** closed, non-adaptive |
-| yes | yes | yes | — | positive | **4**: `4B` if `A`, else `4A` |
-| yes | yes | yes | — | non-positive | **4₀** closed, non-adaptive |
-| yes | yes | yes | — | neither | 4 or 4₀, `UNDETERMINED` in `E` |
+| `X` persists over `H` | some `O ⊆ C_X` | regulator | isolation lowers persistence | regulatory gain | `A` | Regime | Category |
+|---|---|---|---|---|---|---|---|
+| no | — | — | — | — | — | transient | not an agent |
+| yes | no | no | no | — | — | `S` | not an agent: passive |
+| yes | no | no | yes | — | — | `F` | not an agent: dissipative |
+| yes | no | yes | — | — | no | `R` | reactive regulator |
+| yes | no | yes | — | — | yes | `RA` | instrumental agent |
+| yes | yes | no | — | — | — | `O` | precursor |
+| yes | yes | yes | — | positive | no | `OR` | intrinsic agent |
+| yes | yes | yes | — | positive | yes | `ORA` | intrinsic agent |
+| yes | yes | yes | — | non-positive | no | `O+R` | precursor |
+| yes | yes | yes | — | non-positive | yes | `O+RA` | instrumental agent |
+| yes | yes | yes | — | neither | no | `OR` or `O+R` | `UNDETERMINED` in `E` |
+| yes | yes | yes | — | neither | yes | `ORA` or `O+RA` | agent, its type `UNDETERMINED` in `E` |
 
-Regime 4₀ (closure without adaptive regulation, e.g. a minimal protocell) is a
-class the decision tree predicts. It separates autopoiesis from adaptivity
-(Di Paolo 2005).
+Each letter of a code is a property the system has: `S` persists without flows,
+`F` is sustained by flows, `O` has an organization, `R` regulates, `A`
+anticipates. `OR` written together means that the regulation sustains the
+organization, and `O+R` that it does not. The codes are not a scale: `RA` and
+`OR` each have a property the other lacks.
+
+`O` and `O+R` (closure without adaptive regulation, e.g. a minimal protocell) are
+classes the decision tree predicts. They separate autopoiesis from adaptivity
+(Di Paolo 2005). `O+RA` is a system that maintains itself and chooses in favour of
+something else, such as a self-sustaining process that plans only for its user.
 
 **Regime and episode.** The regime is dispositional: `ΔP` is estimated over the
 whole distribution `E`. Episodic diagnostics compute the same gain on a single
@@ -208,8 +231,8 @@ episode or on a sub-environment of `E` and never change the regime:
 - **non-adaptive episode:** non-positive episodic gain, as under actuator
   noise, a sensory trap or self-sacrifice.
 
-An adaptive agent caught in a trap within `E` stays Regime 4. It falls in 4₀
-only if `E` is narrowed to the trap itself. Level 2 refines non-adaptive
+An intrinsic agent caught in a trap within `E` stays `OR` or `ORA`. It becomes
+`O+R` or `O+RA` only if `E` is narrowed to the trap itself. Level 2 refines non-adaptive
 episodes into pathological and value-subordinated ones, which needs the
 valuation `V`.
 
@@ -219,25 +242,25 @@ implementation is tested against that table.
 
 ## 5. Derived constructs
 
-- **Phase.** The relevant constraint set is `O` in Regime 4 and 4₀, and `C_X`
-  in Regime 3.
+- **Phase.** The relevant constraint set is `O` in the regimes with an
+  organization, and `C_X` in `R` and `RA`.
   - `ACTIVE` while the processes run;
   - `LATENT` when the processes are halted and every relevant constraint
     persists;
   - `EXTINCT` when a relevant constraint is lost.
 
-  Regime 2 has no persisting constraints, so halting it is `EXTINCT`: a
-  rekindled flame is a new flame. Regime 1 has no processes and no phase.
+  `F` has no persisting constraints, so halting it is `EXTINCT`: a rekindled
+  flame is a new flame. `S` has no processes and no phase.
 - **Autonomous latency:** reactivation from `LATENT` needs a medium that
   contains no other organization `O′` whose persistence drops during the
   reactivation. Water reactivating a spore and an operating system reloading a
-  checkpointed process both qualify. Stored model weights are a latent `3B`:
+  checkpointed process both qualify. Stored model weights are a latent `RA`:
   their constraints persist, and their reactivation depends on a harness that
   must lie within the scope of `M` (§10).
-- **Organizational hijacking (1 ↪ 4):** `X` has no organization, `G` over
+- **Organizational hijacking (`S` ↪ `OR`, `ORA`):** `X` has no organization, `G` over
   `X ⊕ B` has edges from constraints of `B` to constraints of `X` and none back,
   `P(O_B persists)` drops, and replication of `X` rises. An isolated virion is
-  Regime 1.
+  `S`.
 - **Couplings between agents:** the signs of the cross regulatory gains,
   obtained by scrambling the regulator of each agent and measuring the other's
   persistence, each sign as defined in §2: mutualism positive/positive,
@@ -249,7 +272,7 @@ implementation is tested against that table.
   stated principle of the representation, not a theorem.
 - **Constituents:** an LLM whose weights are maintained by the organization
   that trains and serves it is a constituent of that organization when `M`
-  includes it. It is an agent only if some `O ⊆ C_X` lies within its own stack.
+  includes it. It is an intrinsic agent only if some `O ⊆ C_X` lies within its own stack.
   A process that pays for its own compute makes the compute allocation a
   constraint it maintains, and that constraint enters its `O`.
 
@@ -268,7 +291,7 @@ implementation is tested against that table.
 | Regulator | signal ids, carrier ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
 | EpisodeOutcome | condition id, episode id, seed, mean units, production, loss and time of loss per stock, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 1, 2, 4–6; read in bulk by steps 1–8 | simulator | given; episode count fixed by the pilot |
 | Trajectory sample | state per step | a few episodes per condition | written for debugging only | simulator | given |
-| Verdict | regime, phase, ΔP and persistence under scrambling with intervals, A, lowest separation, H | one per `(M, E, X)` | exported as JSON | step 7 | derived |
+| Verdict | regime, category, phase, ΔP and persistence under scrambling with intervals, A, lowest separation, H | one per `(M, E, X)` | exported as JSON | step 7 | derived |
 | Diagnostic | episode or sub-environment id, episodic gain with interval | one per episode or sub-environment | exported as JSON | step 8 | derived |
 
 Each datum has one writer. Full trajectories are not persisted: at n = 30 a
@@ -353,12 +376,16 @@ Probabilities, estimation and simulation live in Python.
 | Each constraint of an organization is produced by one of its members, and an organization is a maximal closed set | With protection edges, stones that shield one another would be an organization without producing anything. Requiring production of a whole strongly connected component instead would let a stone that shelters a cell undo the cell's organization. It gives up vesicles whose catalyst is supplied from outside |
 | Regulation is second-order control: signals carried by constraints of `X`, other than the kinetics of a process, whose scrambling ends compensation under perturbation | A limit on how much a knock-out may change the internal processes rejected regulators of those processes: a repressor changes the rate it holds back, and the process an activator switches on stops without it. It also let through the draft of a flame, which changes its combustion little. The carrier excludes the flow's own feedback; scrambling instead of a knock-out excludes what is needed but informs nothing, such as a heater or a pump that is always on. Naming a regulated target would reintroduce a chosen target; a clause on persistence in nominal environments contradicts `ΔP > 0`. It gives up the line between a flue and a thermostat: a draft carried by a chimney is a regulator, as a bimetallic strip is |
 | A positive gain stands at any floor; a gain is ruled out only where it had room to appear, at the resolution `ε` | Requiring `0 < P(O persists \| scr(M), E) < 1` left undetermined the agents that depend most on their regulation, and made the verdict turn on whether one episode in a thousand survived. It also accepted as evidence against a gain a persistence under scrambling of 0.999, where no gain of `ε` could show |
+| An agent is an entity with a regulator whose end or whose choice is its own | Asking only for an organization makes an agent of a protocell that answers to nothing. Asking only for an own end leaves out every system that plans for someone else, which is what is called an agent in artificial intelligence. Asking only for regulation makes an agent of a thermostat. It gives up a narrow concept: a thermostat that plans is a minimal instrumental agent, and calling any system instrumental depends on the anticipation test |
+| A system that maintains itself and anticipates in favour of something else is an instrumental agent (`O+RA`) | Classing it with the protocell would contradict the definition, since its choice is its own |
+| The boundary of an instrumental agent is the entity given as input | It may have no organization from which to compute one; the cost is that its verdict depends on how the entity is delimited |
+| Regimes are named by the properties present, not by numbers | Numbers read as a scale, in which an LLM with tools would be less than a bacterium; each has a property the other lacks |
 | Anticipation is selection through output-indexed predictions of consequences | Predictive information in the regulator is also carried by memory and low-pass filters, which are reactive; adaptation to an intervention on the world's mechanism measures learning, classes fixed-model planners as non-anticipatory, and cannot be observed when the sensory statistics are held fixed |
 | The regime is dispositional over `E`; episodic diagnostics never change it | Normativity implies the possibility of failure; a trap or a sacrifice within `E` is an episode of an agent, not a change of regime |
 | Valuation `V` and viable selection are Level 2, outside the core | Keeps Level 1 minimal; the core separates adaptive from non-adaptive episodes, and Level 2 refines the non-adaptive ones |
 | The first simulation target is a reference set of minimal models with known verdicts, ~10³ paired episodes per condition, with episode count fixed by a pilot | The theory must classify known cases before scale; pairing on common random numbers lowers the variance of every intervened difference |
 | Episode outcomes are persisted; full trajectories only as a debugging sample | Every step reads per-episode outcomes; full trajectories cost about 115 GB per model at n = 30 |
-| The decision tree is a truth table whose rows partition the test outcomes, and the sign of a gain has four values at the resolution `ε` | Conditions written row by row overlapped (a transient also matched Regime 1; a bimetallic thermostat matched Regimes 1 and 3) and left a gap (a valid gain whose interval contains 0); a truly zero gain is decidable only against a resolution, and `ε` is the one the number of episodes already fixes |
+| The decision tree is a truth table whose rows partition the test outcomes, and the sign of a gain has four values at the resolution `ε` | Conditions written row by row overlapped (a transient also matched `S`; a bimetallic thermostat matched `S` and `R`) and left a gap (a valid gain whose interval contains 0); a truly zero gain is decidable only against a resolution, and `ε` is the one the number of episodes already fixes |
 | `M` is a finite set of stocks, processes and signals with declared reads | A black-box simulator exposes neither rates nor flows; structural equations expose only the net change of a variable, which is zero at a steady state with or without a knock-out, so maintenance edges vanish. Processes separate production from loss, make the flows across a boundary explicit, and let constraints be computed instead of declared |
 | Stocks are counted in whole units, and persistence is holding at least one | A real-valued stock that decays never reaches zero, so persistence would need a threshold chosen by the modeller |
 | A knock-out holds a component at zero, and a signal encodes absence as zero | Freezing a component at its mean keeps part of its effect, and an absence value declared per signal would be one more modeller input |
@@ -396,6 +423,6 @@ Probabilities, estimation and simulation live in Python.
   quotient graphs; applying them to measured graphs needs this equality or a
   bound on its failure.
 - The scope of `M`. Whether an LLM is a constituent of a larger organization,
-  and whether a latent `3B` can be reactivated, depends on what `M` includes;
+  and whether a latent `RA` can be reactivated, depends on what `M` includes;
   the theory must state which scope is the canonical one for a classification
   question.

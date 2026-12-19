@@ -7,6 +7,9 @@ definitions of commit `807e5be` (old) with those of commit `e29f710` (new).
 These are exploratory models, built by hand to probe the definitions. They are not
 the reference set of `DESIGN.md` §6 and do not validate the theory.
 
+The regimes carry the names of those commits: in the forager, which has a
+regulator and does not anticipate, Regime 4 is today's `OR` and 4₀ is `O+R`.
+
 ## Results
 
 | Question | Script | Result |

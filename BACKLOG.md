@@ -20,9 +20,9 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
   regulator.
 - **decision:** the canonical scope of a model for a classification question
   (when an LLM is a constituent of a larger organization).
-- **decision:** the outcome of an undecided test. The persistence, isolation
-  and regulator tests are statistical, but enter the decision tree as yes or
-  no; only the regulatory gain can be undecided (`DESIGN.md` §4). Prerequisite
+- **decision:** the outcome of an undecided test. The persistence, isolation,
+  regulator and anticipation tests are statistical, but enter the decision tree
+  as yes or no; only the regulatory gain can be undecided (`DESIGN.md` §4). Prerequisite
   of the decision tree in Lean.
 - **decision:** observer independence as invariance, to be recorded in
   `DESIGN.md` §1: a verdict holds only if it survives every admissible

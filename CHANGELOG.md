@@ -30,6 +30,14 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   persists under scrambling, and a null or non-positive one needs room for a gain
   of `ε` to have appeared. It replaces the validity condition
   `0 < P(O persists | scr(M), E) < 1`.
+- **Agent:** an entity with a regulator whose end or whose choice is its own,
+  either intrinsic or instrumental. It replaces "an entity with an organization",
+  which made an agent of a protocell that regulates nothing and contradicted the
+  README. A system that maintains itself and anticipates in favour of something
+  else, formerly Regime 4₀, is now an instrumental agent.
+- **Names of the regimes:** letters for the properties present replace the
+  numbers: 1 is `S`, 2 is `F`, 3A is `R`, 3B is `RA`, 4₀ is `O`, `O+R` or `O+RA`,
+  4A is `OR` and 4B is `ORA`.
 
 ### Experiments
 - **`experiments/2026-12-19-regulator-and-gain/`:** the exploratory simulations

@@ -14,44 +14,48 @@ any system — a cell, a flame, a thermostat, an LLM with tools, a
 self-sustaining software process, a collective — without appeal to
 consciousness, metabolism or human intentions:
 
-1. **Is it an agent?** Does it maintain itself, and does it regulate its own
-   persistence?
-2. **Of which kind?** Is its normativity its own (intrinsic) or imposed from
-   outside (extrinsic), and does it act reactively or by anticipating the
-   consequences of its actions?
+1. **Is it an agent?** An agent is a system that regulates toward an end, when
+   the end or the choice is its own.
+2. **Of which kind?** An **intrinsic agent** regulates in favour of its own
+   maintenance: the end is its own. An **instrumental agent** serves another end,
+   but chooses its actions by the consequences it predicts: the choice is its own.
 
 GTA answers them with a short algorithm run on an intervenable causal model
 of the system and its environment. Every step is an intervention, so the
-verdict is a function of the model and the environments it lives in, not of
-choices made by whoever applies the theory:
+verdict is a function of the model, the entity delimited in it and the
+environments it lives in:
 
 - **Closure.** Knock out each constraint of the system and measure which
   others lose their maintenance. The sets of constraints that maintain and
-  produce one another are the system's organizations; an agent is the fixed
-  point of its own maintenance, and its boundary is computed, not drawn.
+  produce one another are the system's organizations. The boundary of an
+  intrinsic agent is its organization: computed, not drawn. An instrumental agent
+  may have none, and its boundary is the one the modeller gives.
 - **Regulation.** A regulator is a set of signals, carried by constraints of the
   system, whose dependence on their input compensates perturbations —
   second-order control, not mere feedback.
 - **Scrambling.** Cut the regulator's dependence on its input while keeping
   its output statistics. If the organization then persists less, the
   regulation serves the system's own persistence.
+- **Anticipation.** Change the regulator's prediction of what an action would
+  cause. If the action selected changes, the choice is made inside the system.
 
 The outcomes fall in one truth table:
 
-| Regime | What it is | Examples |
-|---|---|---|
-| transient | does not persist | a fluctuation |
-| **1** passive | persists without flows | a rock, an isolated virion |
-| **2** dissipative | sustained by flows, no regulator | a flame, a hurricane |
-| **3A / 3B** | regulates, no closure of its own (extrinsic) | a thermostat / an LLM with a harness |
-| **4₀** | closure without adaptive regulation | a minimal protocell |
-| **4A / 4B** | closure and regulation that sustains it (intrinsic) | a bacterium / a self-sustaining planner |
+| Regime | What it is | Category | Expected examples |
+|---|---|---|---|
+| transient | does not persist | not an agent | a fluctuation |
+| `S` | persists without flows | not an agent | a rock, an isolated virion |
+| `F` | sustained by flows, no regulator | not an agent | a flame, a hurricane |
+| `R` | regulates, without anticipating | reactive regulator | a thermostat |
+| `O`, `O+R` | maintains itself, with no regulation in favour of that | precursor | a minimal protocell |
+| `RA`, `O+RA` | chooses by predicted consequences, for another end | **instrumental agent** | an LLM with a harness |
+| `OR` | maintains itself and regulates in favour of that | **intrinsic agent** | a bacterium |
+| `ORA` | the same, and anticipates | **intrinsic agent** | a self-sustaining planner |
 
-`A` and `B` separate reactive control from anticipation: selection of actions
-through predictions of their consequences. Operational phases (active, latent,
+Operational phases (active, latent,
 extinct), latency that needs no host, hijacking of a host (a virus),
 couplings between agents (mutualism, parasitism, commensalism) and composite
-agency follow from the same two operations. A verdict is relative to a
+agency follow from the same operations. A verdict is relative to a
 distribution of environments and comes with its confidence interval; where
 the test cannot decide, the answer is `UNDETERMINED`.
 
