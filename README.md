@@ -29,9 +29,9 @@ choices made by whoever applies the theory:
   others lose their maintenance. The sets of constraints that maintain and
   produce one another are the system's organizations; an agent is the fixed
   point of its own maintenance, and its boundary is computed, not drawn.
-- **Regulation.** A regulator is a part whose removal leaves the system's
-  processes running at the fast timescale but ends its compensation under
-  perturbation — second-order control, not mere feedback.
+- **Regulation.** A regulator is a set of signals, carried by constraints of the
+  system, whose dependence on their input compensates perturbations —
+  second-order control, not mere feedback.
 - **Scrambling.** Cut the regulator's dependence on its input while keeping
   its output statistics. If the organization then persists less, the
   regulation serves the system's own persistence.

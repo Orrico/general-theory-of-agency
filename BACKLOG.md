@@ -8,11 +8,14 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
   that the compensation test ranges over, fixed by `(M, E, X)`. The
   definition says "under some perturbation" (`DESIGN.md` §2); without a finite
   family, the absence of a regulator can never be concluded. The perturbations
-  must be sustained: after a passing one, a heater that is always on lets the
-  room recover, and passes for a regulator.
-- **decision:** the restriction on the regulator search (single components,
-  minimal sets, a bounded size), and which qualifying set is the regulator when
-  a heater or a transporter qualifies with its controller (`DESIGN.md` §10).
+  must be sustained: after a passing one, the variable also recovers with the
+  regulator scrambled, and the regulator is missed. It includes when a variable
+  counts as returning: without a resolution, noise passes for compensation.
+- **decision:** the restriction on the regulator search (single signals, minimal
+  sets, a bounded size), and which qualifying set is the regulator
+  (`DESIGN.md` §10).
+- **decision:** how the kinetics of a process is told from a regulator when the
+  model writes it as a signal (`DESIGN.md` §10).
 - **decision:** how output-indexed predictions are located in a distributed
   regulator.
 - **decision:** the canonical scope of a model for a classification question
@@ -40,8 +43,8 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 - Python: the model interface (stocks, processes, signals) and the
   simulator that writes `EpisodeOutcome` arrays on paired random numbers.
 - Python: maintenance graph by knock-out on the production rate and the units.
-- Python: the regulator test (fast-timescale decoupling and compensation
-  under perturbation).
+- Python: the regulator test (carrier, kinetics, and compensation under
+  perturbation lost by scrambling).
 - Python: scrambling of the regulator and the sign of a gain at resolution
   `ε`.
 - Python: the anticipation test by intervention on output-indexed predictions.

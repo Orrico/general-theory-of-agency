@@ -19,9 +19,17 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   closed set, each member produced by a member. It replaces edges on production
   alone and organizations as strongly connected components. The coarse-graining
   theorems are restated for closed blocks.
-- **Decoupling of a regulator:** it covers the internal processes of the entity,
-  with a margin of 10%. It replaces the processes that the constraints act on,
-  within their nominal variability.
+- **Regulator:** a set of signals carried by constraints of the entity, other
+  than the kinetics of a process, whose scrambling ends compensation. It replaces
+  the decoupling clause, in which a knock-out changed every internal process by
+  less than 10%, and the knock-out as the test of compensation. That clause
+  rejected the regulators of internal processes and accepted the draft of a flame
+  and a heater that is always on. Compensation now counts for variables inside
+  the entity too.
+- **Sign of the regulatory gain:** a positive gain stands even when nothing
+  persists under scrambling, and a null or non-positive one needs room for a gain
+  of `ε` to have appeared. It replaces the validity condition
+  `0 < P(O persists | scr(M), E) < 1`.
 
 ### Corrected
 - **Claims of the `v0.6` artifacts:** `paper/manuscript_v0.6.md`,

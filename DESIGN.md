@@ -17,8 +17,8 @@ Everything else is derived from interventions on `M`:
 
 - **Closure:** sets of constraints that maintain and produce one another in a
   measured maintenance graph.
-- **Regulation:** a subsystem whose removal leaves the constitutive processes
-  unchanged at the fast timescale and removes compensation under perturbation.
+- **Regulation:** signals carried by constraints of the system, whose dependence
+  on their input compensates perturbations.
 - **Scrambling:** a counterfactual that cuts the dependence of the regulator's
   output on its input while preserving its statistics.
 
@@ -102,42 +102,48 @@ actions are Level 2 and are outside the core (§9).
 - **Perturbation:** an intervention on an environment variable of `M`, applied
   to an environment drawn from `E`. An environment drawn from `E` without
   intervention is **nominal**.
-- **Regulator** `R` (Bich et al. 2016): a set of components of `X` such that
-  - **decoupling:** `do(knockout R)` changes the mean rate of every internal
-    process of `X` by less than 10%, each over its own `Δt_fast`. A process is
-    **internal** iff it consumes and produces stocks, all of them of `X`; with
-    no internal process, as in a thermostat, the clause holds. And
-  - **compensation:** under some perturbation, some variable of `M` that the
-    active states of `X` act on returns toward its pre-perturbation
-    distribution with `R`, and does not under `do(knockout R)`.
-
-  The persistence of `X` over `H` may drop without `R`; that drop is what the
-  regulatory gain measures. Regulation is second-order control by a subsystem
-  dynamically decoupled from the regime it modulates. A forager whose
-  metabolism runs unchanged at `Δt_fast` without its foraging controller, and
-  starves over `H`, has a regulator. A system whose only feedback is its own
-  constitutive flow (a flame consuming the oxygen that feeds it) has none:
-  removing any part of it changes the combustion at once.
 - **Scrambling** `scr`: replace the mechanism of the output channel of `R` with
   its own marginal distribution. The output keeps its statistics, and its
   dependence on the input of `R` is cut (Kolchinsky & Wolpert 2018, applied to
   the regulatory channel).
+- **Regulator** `R` (Bich et al. 2016): a set of signals of `X` such that
+  - **carrier:** each output of `R` reads a constraint of `X`, directly or
+    through signals of `R`;
+  - **not kinetics:** no output of `R` is the kinetics of the process it acts on.
+    It is when it reads nothing but the stocks that process consumes and the
+    constraints that process also reads directly, as the occupancy of an enzyme
+    by its substrate does. And
+  - **compensation:** under some perturbation, some variable of `M` that `R` acts
+    on, inside or outside `X`, returns toward its pre-perturbation distribution
+    with `R`, and does not under `scr(R)`.
+
+  Regulation is second-order control. A constitutive constraint, such as a
+  catalyst or a heater, changes what it does only by being produced or lost; a
+  regulator changes what it does while its carriers stay the same. It may act on
+  the boundary of `X` (the controller of a forager) or on an internal process (a
+  repressor, an activator), and that process may stop without it. A system
+  whose only feedback is its own constitutive flow (a flame and its draft) has no
+  regulator: no constraint carries that feedback. The persistence of `X` over
+  `H` may drop under `scr(R)`; that drop is what the regulatory gain measures.
 - **Regulatory gain:**
   `ΔP = P(O persists over H | M, E) − P(O persists over H | scr(M), E)`.
-  It is **valid** only if `0 < P(O persists | scr(M), E) < 1`. Otherwise the
-  verdict is `UNDETERMINED`, since floor and ceiling effects make the sign
-  meaningless.
+  A floor does not hide a positive gain: an organization that never persists
+  without its regulation is the clearest case of one. A ceiling does: when `O`
+  persists anyway, a gain has no **room** to appear. There is room **above** iff
+  the confidence interval of the persistence under scrambling lies below
+  `1 − ε`, and room **below** iff it lies above `ε`.
 - **Sign of a gain** at the resolution `ε` of the experiment (the smallest
   `|ΔP|` its number of episodes detects, §6), from its confidence interval
   `[lo, hi]`:
   - **positive:** `lo > 0`;
   - **negative:** `hi < 0`;
-  - **null:** `lo ≤ 0 ≤ hi`, `−ε < lo` and `hi < ε`;
+  - **null:** `lo ≤ 0 ≤ hi`, `−ε < lo` and `hi < ε`, with room above and below;
   - **undecided:** otherwise.
 
   The four values are exclusive and exhaustive. A gain is **non-positive**
-  when it is not positive and `hi < ε`: a positive gain of at least `ε` is
-  ruled out. A gain that is truly zero is therefore decidable, which a test
+  when it is negative, or when it is not positive, `hi < ε` and there is room
+  above: a positive gain of at least `ε` could have appeared and is ruled out. A
+  gain that is truly zero is therefore decidable, which a test
   requiring the interval to exclude 0 never achieves. Every verdict reports
   the `ε` it used.
 - **Anticipation** `A`: the regulator selects its outputs through predictions
@@ -164,8 +170,8 @@ input   M : intervenable causal model (stocks, processes, signals)
    H   ← horizon of X                      (isolation)
 2. G   ← maintenance graph over C_M        (one knock-out per constraint)
 3. Os  ← maximal closed sets of G with ≥ 2 constraints
-4. R   ← regulator of X                    (fast-timescale and perturbed knock-outs)
-5. ΔP, validity ← scrambling of R, estimated over E
+4. R   ← regulator of X                    (carried signals, scrambled under perturbation)
+5. ΔP, room ← scrambling of R, estimated over E
 6. A   ← anticipation of R                 (interventions on output-indexed predictions)
 7. verdict ← decision tree (§4)
 8. diagnostics ← episodic gain per episode or sub-environment of E (§4)
@@ -188,7 +194,7 @@ exactly one row. `—` means any value.
 | yes | yes | no | — | — | **4₀** closed, non-adaptive |
 | yes | yes | yes | — | positive | **4**: `4B` if `A`, else `4A` |
 | yes | yes | yes | — | non-positive | **4₀** closed, non-adaptive |
-| yes | yes | yes | — | neither, or scrambling invalid in `E` | 4 or 4₀, `UNDETERMINED` in `E` |
+| yes | yes | yes | — | neither | 4 or 4₀, `UNDETERMINED` in `E` |
 
 Regime 4₀ (closure without adaptive regulation, e.g. a minimal protocell) is a
 class the decision tree predicts. It separates autopoiesis from adaptivity
@@ -259,10 +265,10 @@ implementation is tested against that table.
 | Horizon | time, isolation or cut production | one per `X` | read by steps 4–8 | step 1 | measured |
 | MaintenanceEdge | from, to, kind, drop in production rate and in units, intervals | ≤ n² per `M` | written in bulk by step 2, read by step 3 | step 2 | measured |
 | Organization | constraint ids | few per `M` | read by steps 5, 7, 8 | step 3 | derived |
-| Regulator | component ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
-| EpisodeOutcome | condition id, episode id, seed, mean units, production, loss and time of loss per stock, process rates over `Δt_fast`, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 1, 2, 4–6; read in bulk by steps 1–8 | simulator | given; episode count fixed by the pilot |
+| Regulator | signal ids, carrier ids | at most one per `X` | read by steps 5, 6 | step 4 | measured |
+| EpisodeOutcome | condition id, episode id, seed, mean units, production, loss and time of loss per stock, episodic gain | ~10³ per condition | written once per episode by the simulator runs of steps 1, 2, 4–6; read in bulk by steps 1–8 | simulator | given; episode count fixed by the pilot |
 | Trajectory sample | state per step | a few episodes per condition | written for debugging only | simulator | given |
-| Verdict | regime, phase, ΔP with interval, validity, A, lowest separation, H | one per `(M, E, X)` | exported as JSON | step 7 | derived |
+| Verdict | regime, phase, ΔP and persistence under scrambling with intervals, A, lowest separation, H | one per `(M, E, X)` | exported as JSON | step 7 | derived |
 | Diagnostic | episode or sub-environment id, episodic gain with interval | one per episode or sub-environment | exported as JSON | step 8 | derived |
 
 Each datum has one writer. Full trajectories are not persisted: at n = 30 a
@@ -297,7 +303,7 @@ each with a known expected verdict.
 ```
 M, E, X ──▶ [1 timescales] ──C_M──▶ [2 knock-outs] ──G──▶ [3 closed sets] ──Os─┐
                  └──H──▶ steps 4–8                                             ▼
-M, E, X ──▶ [4 regulator] ──R──▶ [5 scrambling] ──ΔP, validity──────────▶ [7 tree] ──▶ Verdict
+M, E, X ──▶ [4 regulator] ──R──▶ [5 scrambling] ──ΔP, room──────────────▶ [7 tree] ──▶ Verdict
                             └──▶ [6 output-indexed predictions] ──A───────────▲
     EpisodeOutcome, R, Os ──▶ [8 episodic gain] ──▶ Diagnostic
 ```
@@ -342,10 +348,11 @@ Probabilities, estimation and simulation live in Python.
 | Decision | Reason |
 |---|---|
 | The core is measured closure, a measured regulator and scrambling, replacing a chosen baseline policy, a chosen viability margin and a chosen formative envelope | Those choices let the modeller decide the verdict; measured closure and a canonical baseline make it a function of `M` and `E` |
-| `E` is input, and a verdict is relative to it, with `UNDETERMINED` when scrambling is invalid | Quantifying over all environments makes any regulator an agent in some environment; one-sided precariousness let a lethal environment hide the sign of `ΔP` |
+| `E` is input, and a verdict is relative to it, with `UNDETERMINED` when a gain had no room to appear | Quantifying over all environments makes any regulator an agent in some environment; one-sided precariousness let a lethal environment hide the sign of `ΔP` |
 | Maintenance edges are measured on the production rate and the units, not on persistence | A persistence knock-out loses both edges of two constraints that maintain the same constraint in parallel, breaking closure in the most robust systems. Production alone misses protection: a protocell whose catalyst is made at the rate its food arrives loses the edge from the membrane that retains it. Units alone miss a constraint that both makes and degrades another |
 | Each constraint of an organization is produced by one of its members, and an organization is a maximal closed set | With protection edges, stones that shield one another would be an organization without producing anything. Requiring production of a whole strongly connected component instead would let a stone that shelters a cell undo the cell's organization. It gives up vesicles whose catalyst is supplied from outside |
-| Regulation is second-order control: a subsystem whose removal changes the internal processes of `X` by less than 10% over `Δt_fast` and ends compensation under perturbation | Any state-dependent coupling changes external variables, so "scrambling changes something outside `X`" classed dissipative structures as Regime 3; naming a regulated target would reintroduce a chosen target; a clause on persistence in nominal environments contradicted `ΔP > 0`, since in a precarious environment a regulator that matters lowers persistence when removed. A regulator changes at once the process it actuates, so a clause on every process the constraints act on rejected the thermostat, and covered no process of a flame, which has no constraints. Nominal variability as the margin let through a flame without its draft; 10% is a convention of the theory, never set per model |
+| Regulation is second-order control: signals carried by constraints of `X`, other than the kinetics of a process, whose scrambling ends compensation under perturbation | A limit on how much a knock-out may change the internal processes rejected regulators of those processes: a repressor changes the rate it holds back, and the process an activator switches on stops without it. It also let through the draft of a flame, which changes its combustion little. The carrier excludes the flow's own feedback; scrambling instead of a knock-out excludes what is needed but informs nothing, such as a heater or a pump that is always on. Naming a regulated target would reintroduce a chosen target; a clause on persistence in nominal environments contradicts `ΔP > 0`. It gives up the line between a flue and a thermostat: a draft carried by a chimney is a regulator, as a bimetallic strip is |
+| A positive gain stands at any floor; a gain is ruled out only where it had room to appear, at the resolution `ε` | Requiring `0 < P(O persists \| scr(M), E) < 1` left undetermined the agents that depend most on their regulation, and made the verdict turn on whether one episode in a thousand survived. It also accepted as evidence against a gain a persistence under scrambling of 0.999, where no gain of `ε` could show |
 | Anticipation is selection through output-indexed predictions of consequences | Predictive information in the regulator is also carried by memory and low-pass filters, which are reactive; adaptation to an intervention on the world's mechanism measures learning, classes fixed-model planners as non-anticipatory, and cannot be observed when the sensory statistics are held fixed |
 | The regime is dispositional over `E`; episodic diagnostics never change it | Normativity implies the possibility of failure; a trap or a sacrifice within `E` is an episode of an agent, not a change of regime |
 | Valuation `V` and viable selection are Level 2, outside the core | Keeps Level 1 minimal; the core separates adaptive from non-adaptive episodes, and Level 2 refines the non-adaptive ones |
@@ -371,12 +378,15 @@ Probabilities, estimation and simulation live in Python.
   Halpern–Pearl actual causation (knock out `W`, then `W ∪ {c}`), whose cost
   grows combinatorially in `|W|` and whose bound on `|W|` would be a new
   residual parameter.
-- **Regulator search:** candidate regulators are sets of components, so an
-  exhaustive search is combinatorial; a restriction (single components,
-  minimal sets, a bounded size) has to be chosen and justified. It also settles
-  which qualifying set is `R`: constraints that work at the boundary of `X`, such
-  as the heater of a thermostat or the transporter of a cell with a reserve, can
-  pass both clauses along with the controller.
+- **Regulator search:** candidate regulators are sets of signals, so an
+  exhaustive search is combinatorial; a restriction (single signals, minimal
+  sets, a bounded size) has to be chosen and justified. It also settles which
+  qualifying set is `R`.
+- **Kinetics written as a signal:** an enzyme that acts on its process only
+  through its own occupancy has the same reads as an activator that senses what
+  its process consumes. The kinetics clause recognizes the first only when the
+  process also reads the enzyme directly, so the verdict can depend on how the
+  model writes the rate.
 - **Locating output-indexed predictions:** the anticipation test needs the
   variables of `R` indexed by candidate outputs; in a distributed regulator
   (a neural network) they may be implicit, and the search for them has to be
