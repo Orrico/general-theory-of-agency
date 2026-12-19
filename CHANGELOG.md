@@ -31,6 +31,10 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   of `ε` to have appeared. It replaces the validity condition
   `0 < P(O persists | scr(M), E) < 1`.
 
+### Experiments
+- **`experiments/2026-12-19-regulator-and-gain/`:** the exploratory simulations
+  behind the last two changes, with their scripts, results and limits.
+
 ### Corrected
 - **Claims of the `v0.6` artifacts:** `paper/manuscript_v0.6.md`,
   `spec/Simulation_Benchmarks_v0.6.md` and the header of `lean/GTA/Core.lean`

@@ -95,6 +95,7 @@ general-theory-of-agency/
 │   ├── lakefile.lean
 │   ├── lean-toolchain
 │   └── GTA/Core.lean
+├── experiments/                  # Exploratory simulations behind design changes, one folder each
 └── benchmarks/
     ├── gta_benchmarks_v6_v10.py  # v0.6 simulation suite (superseded)
     ├── v1_v5_baseline/README.md  # Placeholder for the v1–v5 scripts
@@ -134,7 +135,7 @@ cd lean && lake build
 
 ## License
 
-- **Code** (`benchmarks/`, `lean/`, `.github/`): [MIT License](LICENSE)
+- **Code** (`benchmarks/`, `experiments/`, `lean/`, `.github/`): [MIT License](LICENSE)
 - **Specification and manuscript** (`spec/`, `paper/`):
   [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
 

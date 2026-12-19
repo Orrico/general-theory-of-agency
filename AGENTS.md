@@ -49,7 +49,7 @@ On a host without `python3` or `elan` on the path (NixOS), wrap the command:
   trajectories only as a debugging sample. Intervened and baseline conditions
   run on the same random numbers. A sign is reported with its confidence
   interval and the resolution `ε` (`DESIGN.md` §2).
-- **Licenses:** code (`benchmarks/`, `lean/`, `.github/`) is MIT; specification
+- **Licenses:** code (`benchmarks/`, `experiments/`, `lean/`, `.github/`) is MIT; specification
   and manuscript (`spec/`, `paper/`) are CC-BY-4.0.
 
 ## Pitfalls

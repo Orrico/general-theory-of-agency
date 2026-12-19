@@ -1,0 +1,44 @@
+Times each definition answered yes, in 8 seeds; * marks a wrong answer in some seed
+
+case                           expected  decoupling  keeps running  carried signals  no carrier  no kinetics  by knock-out  any component
+flame: heat                    no        0           0              0                0           0            0             0
+flame: draft                   no        8*          0              0                0           0            0             0
+flame: heat smothers the fuel  no        0           0              0                8*          0            0             0
+fireplace: chimney draft       -         8           8              8                8           8            8             8
+thermostat: relay              yes       8           8              8                8           8            8             8
+thermostat: heater             no        8*          8*             0                0           0            0             0
+cell: only catalyst            no        0           0              0                0           0            0             0
+cell: one of two catalysts     no        0           0              0                0           0            0             0
+cell: transporter              no        0           8*             0                0           0            0             0
+cell: pump always on           no        8*          8*             0                0           0            8*            0
+cell: occupancy of an enzyme   no        0           0              0                0           8*           0             0
+forager: motor                 yes       8           8              8                8           8            8             8
+cell: repressor                yes       0*          8              8                8           8            8             8
+cell: activator                yes       0*          0*             8                8           8            8             8
+
+Wrong answers among the 13 cases with an expected one, by seed
+  seed 1: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+  seed 2: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+  seed 3: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+  seed 4: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+  seed 5: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+  seed 6: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+  seed 7: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+  seed 8: decoupling 5, keeps running 4, carried signals 0, no carrier 1, no kinetics 1, by knock-out 1, any component 0
+
+Seed 1: observed stock before the perturbation and after it, and internal rates under knock-out over nominal
+case                           before    kept  knocked out  scrambled  rates
+flame: heat                      58.6    51.9          0.0       50.0  0.00
+flame: draft                     58.6    51.9        126.0       33.0  1.01
+flame: heat smothers the fuel    58.4    51.9          0.0       38.7  0.65
+fireplace: chimney draft         58.6    51.9        126.0       33.0  1.01
+thermostat: relay               104.8   100.0          0.0       52.0  -
+thermostat: heater              104.8   100.0          0.0      100.0  -
+cell: only catalyst              73.1    38.8          3.2       38.8  0.00 0.00
+cell: one of two catalysts       60.6    16.4         11.2       14.4  0.26 0.26 5.31
+cell: transporter                73.1    73.1          0.0       72.6  0.95 3.29
+cell: pump always on             73.1    73.1          0.0       73.1  0.96 0.96
+cell: occupancy of an enzyme    116.4    96.6         42.5       19.9  0.00 0.00
+forager: motor                   73.1    73.1          0.0        0.0  0.96 0.96
+cell: repressor                 136.6   103.0         33.9       49.7  1.28 1.28
+cell: activator                  19.0    29.6        120.0       43.9  1.00 1.00 0.96 0.00
