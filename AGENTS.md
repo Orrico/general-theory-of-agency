@@ -42,9 +42,9 @@ On a host without `python3` or `elan` on the path (NixOS), wrap the command:
 - **Language:** all repository content is in English — code, comments,
   specification, manuscript, commit messages.
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, …).
-- **Dependencies:** the simulations use the Python standard library only; a
-  dependency needs a measured reason (the pilot of `DESIGN.md` §6 is where
-  that measurement comes from).
+- **Dependencies:** allowed wherever they help the project or speed up its tests
+  and experiments (NumPy, for example). Say next to the code which ones it needs
+  and the versions that produced a committed result.
 - **Simulation data:** episode outcomes in flat per-condition arrays; full
   trajectories only as a debugging sample. Intervened and baseline conditions
   run on the same random numbers. A sign is reported with its confidence
