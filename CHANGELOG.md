@@ -44,6 +44,10 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   of `DESIGN.md` §2, with the composition theorems of its §8 and a witness for
   each condition of the definitions. `lake build GTAClosure` checks it, with no
   `sorry`; the default `lake build` still fails at the superseded `Core.lean`.
+- **`lean/GTA/CoarseGraining.lean`:** the coarse-graining theorems of `DESIGN.md`
+  §8, in the same library: contracting closed blocks creates no organization and
+  keeps those that still have two nodes, and two examples in which contracting
+  another block creates one.
 
 ### Experiments
 - **`experiments/2026-12-19-regulator-and-gain/`:** the exploratory simulations

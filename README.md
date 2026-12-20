@@ -100,6 +100,7 @@ general-theory-of-agency/
 │   ├── lean-toolchain
 │   └── GTA/
 │       ├── Closure.lean          # Closed sets and organizations of DESIGN.md (lake build GTAClosure)
+│       ├── CoarseGraining.lean   # What contracting blocks of constraints does to organizations
 │       └── Core.lean             # v0.6 formalization, superseded
 ├── experiments/                  # Exploratory simulations behind design changes, one folder each
 └── benchmarks/

@@ -33,8 +33,6 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
 ## P1 — Core implementation
 - Lean: the decision tree as an enumerable truth table.
 - Lean: the tree-soundness theorem (the rows partition the test outcomes).
-- Lean: the coarse-graining theorems of `DESIGN.md` §8 (contraction of a
-  closed block, refinement, spurious closure under other contractions).
 - Lean: export of the enumerated tree table for the Python conformance test.
 - Python: the model interface (stocks, processes, signals) and the
   simulator that writes `EpisodeOutcome` arrays on paired random numbers.

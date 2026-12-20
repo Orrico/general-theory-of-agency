@@ -348,17 +348,24 @@ Lean proves graph-level properties:
 - **Coarse-graining:**
   - contracting a closed block creates no new organization, since a closed set
     through the block in the quotient lifts to a closed set of the original
-    graph (the quotient keeps the kind of each edge, and its loops);
+    graph (the quotient keeps the kind of each edge, and its loops)
+    (`Graph.Contraction.organization_iff`);
   - such a contraction preserves an organization iff the organization keeps at
-    least two constraint nodes in the quotient;
-  - refining a node into a closed block preserves every organization;
+    least two constraint nodes in the quotient
+    (`Graph.Contraction.organization_survives_iff`);
+  - refining a node into a closed block preserves every organization
+    (`Graph.Contraction.organization_iff`, from the quotient to the graph);
   - contracting a block that is strongly connected but not closed can create an
     organization: with `a ⇄ r ⇄ b`, where `a` and `b` produce themselves and
-    nothing produces `r`, contracting `{a, r}` closes a set with `b`;
+    nothing produces `r`, contracting `{a, r}` closes a set with `b`
+    (`contraction_without_producer_creates_organization`);
   - contracting a block that is not strongly connected can create closure that
     the original graph lacks (with `a → b → c`, contracting `{a, c}` closes a
-    cycle with `b`). This is the precise sense in which coarse-graining is
-    unsafe.
+    cycle with `b`) (`contraction_of_disconnected_creates_organization`). This is
+    the precise sense in which coarse-graining is unsafe.
+
+  The theorems are in `lean/GTA/CoarseGraining.lean`, for any number of blocks
+  contracted at once.
 - **Composition monotonicity:** a closed set stays closed when edges are added,
   and two closed sets that share a member have a closed union, so every
   organization of `X` and of `B` lies within one of `X ⊕ B`

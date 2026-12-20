@@ -43,12 +43,14 @@ structure Graph.Organization (G : Graph N) (S : N → Prop) : Prop where
 def Graph.Extends (H G : Graph N) : Prop :=
   ∀ kind a b, G.edge kind a b → H.edge kind a b
 
+/-- Lifts a transitive path from `r₁` to `r₂` along a pointwise implication. -/
 theorem transGen_mono {r₁ r₂ : N → N → Prop} (h : ∀ a b, r₁ a b → r₂ a b)
     {a b : N} (hab : Relation.TransGen r₁ a b) : Relation.TransGen r₂ a b := by
   induction hab with
   | single hstep => exact Relation.TransGen.single (h _ _ hstep)
   | tail _ hstep ih => exact Relation.TransGen.tail ih (h _ _ hstep)
 
+/-- Preserves predicate `P` along a transitive path when each step preserves `P`. -/
 theorem transGen_invariant {r : N → N → Prop} {P : N → Prop}
     (h : ∀ a b, r a b → P a → P b) {a b : N} (hab : Relation.TransGen r a b)
     (ha : P a) : P b := by
@@ -56,6 +58,7 @@ theorem transGen_invariant {r : N → N → Prop} {P : N → Prop}
   | single hstep => exact h _ _ hstep ha
   | tail _ hstep ih => exact h _ _ hstep ih
 
+/-- Lifts a step inside `S` in `G` to a step inside a superset `T` in an extension `H`. -/
 theorem Graph.StepIn.mono {G H : Graph N} (hGH : H.Extends G) {S T : N → Prop}
     (hST : ∀ a, S a → T a) {a b : N} (hab : G.StepIn S a b) : H.StepIn T a b :=
   ⟨hST _ hab.1, hST _ hab.2.1, hab.2.2.imp fun _ h => hGH _ _ _ h⟩
