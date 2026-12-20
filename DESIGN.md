@@ -353,7 +353,8 @@ Lean proves graph-level properties:
   - such a contraction preserves an organization iff the organization keeps at
     least two constraint nodes in the quotient
     (`Graph.Contraction.organization_survives_iff`);
-  - refining a node into a closed block preserves every organization
+  - refining a node with a production loop into a closed block preserves every
+    organization
     (`Graph.Contraction.organization_iff`, from the quotient to the graph);
   - contracting a block that is strongly connected but not closed can create an
     organization: with `a ⇄ r ⇄ b`, where `a` and `b` produce themselves and
@@ -368,7 +369,8 @@ Lean proves graph-level properties:
   contracted at once.
 - **Composition monotonicity:** a closed set stays closed when edges are added,
   and two closed sets that share a member have a closed union, so every
-  organization of `X` and of `B` lies within one of `X ⊕ B`
+  organization of `X` and of `B` lies within one of any graph that contains the
+  edges of both
   (`Graph.Closed.of_extends`, `Graph.Closed.union` and
   `Graph.Organization.exists_of_extends`, in `lean/GTA/Closure.lean`).
 - **Tree soundness:** the tree is total and its regimes are mutually exclusive.
@@ -430,7 +432,9 @@ Probabilities, estimation and simulation live in Python.
 - Whether the knock-out graph of a coarse model equals the quotient of the
   knock-out graph of a fine one. The coarse-graining results of §8 hold for
   quotient graphs; applying them to measured graphs needs this equality or a
-  bound on its failure.
+  bound on its failure. In the same way, whether the measured graph of `X ⊕ B`
+  contains that of `X`: composition monotonicity needs it, and a switched backup
+  supplied by `B` could remove an edge.
 - The scope of `M`. Whether an LLM is a constituent of a larger organization,
   and whether a latent `RA` can be reactivated, depends on what `M` includes;
   the theory must state which scope is the canonical one for a classification

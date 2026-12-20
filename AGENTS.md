@@ -25,18 +25,19 @@ at `v1.0.0`.
   Never encode the tree a second time by hand.
 - **Claims.** A statement in the README, the manuscript or the changelog that
   something is proven, executed or measured needs the command that shows it,
-  run at the current commit. "Proven" requires `lake build` to pass with no
-  `sorry`; "executed" requires the script in the repository and its seed.
+  run at the current commit. "Proven" requires the theorem to be in the library
+  `GTAClosure` and `lake build GTAClosure` to pass with no `sorry`; "executed" requires the script in the repository and its seed.
 
 ## Verification
 | Check | Command | Notes |
 |---|---|---|
-| Lean build | `cd lean && lake build` | Toolchain pinned in `lean/lean-toolchain` (`v4.12.0`); build output goes to `lean/.lake/` (ignored). Fails today at `lean/GTA/Core.lean:658` |
+| Lean build of the core | `cd lean && lake build GTAClosure` | Must pass, with no `declaration uses 'sorry'` warning: the exit code is 0 even with one |
+| Lean build, default | `cd lean && lake build` | Builds the superseded `v0.6` file alone. Toolchain pinned in `lean/lean-toolchain` (`v4.12.0`); build output goes to `lean/.lake/` (ignored). Fails today at `lean/GTA/Core.lean:660` |
 | Benchmarks smoke | `python3 benchmarks/gta_benchmarks_v6_v10.py --all --episodes 20 --seed 42 --dod-out benchmarks/results/ci_smoke.json` | What CI runs, with Python 3.11; `*_smoke.json` is ignored |
 | Benchmarks full | `python3 benchmarks/gta_benchmarks_v6_v10.py --all --episodes 300 --seed 42 --dod-out <path>` | Write exploratory output outside `benchmarks/results/` unless the result is meant to be committed |
 
 On a host without `python3` or `elan` on the path (NixOS), wrap the command:
-`nix shell nixpkgs#python311 -c python3 …` and `nix shell nixpkgs#elan -c lake build`.
+`nix shell nixpkgs#python311 -c python3 …` and `nix shell nixpkgs#elan -c lake build GTAClosure`.
 
 ## Conventions
 - **Language:** all repository content is in English — code, comments,

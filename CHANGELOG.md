@@ -48,6 +48,9 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   §8, in the same library: contracting closed blocks creates no organization and
   keeps those that still have two nodes, and two examples in which contracting
   another block creates one.
+- **Two statements of `DESIGN.md` §8 gained their conditions:** refinement holds for
+  a node with a production loop, and composition for a graph that contains the
+  edges of both systems.
 
 ### Experiments
 - **`experiments/2026-12-19-regulator-and-gain/`:** the exploratory simulations
