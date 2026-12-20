@@ -39,6 +39,12 @@ Versioning follows a pre-publication `0.x` scheme: the formal paper will only be
   numbers: 1 is `S`, 2 is `F`, 3A is `R`, 3B is `RA`, 4₀ is `O`, `O+R` or `O+RA`,
   4A is `OR` and 4B is `ORA`.
 
+### Lean
+- **`lean/GTA/Closure.lean`:** the maintenance graph, closed sets and organizations
+  of `DESIGN.md` §2, with the composition theorems of its §8 and a witness for
+  each condition of the definitions. `lake build GTAClosure` checks it, with no
+  `sorry`; the default `lake build` still fails at the superseded `Core.lean`.
+
 ### Experiments
 - **`experiments/2026-12-19-regulator-and-gain/`:** the exploratory simulations
   behind the last two changes, with their scripts, results and limits.

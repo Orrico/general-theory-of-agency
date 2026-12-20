@@ -31,14 +31,10 @@ Pending work by priority. Finished items move to `CHANGELOG.md`. An item marked
   so not every coarse-graining can be admissible.
 
 ## P1 — Core implementation
-- Lean: finite graphs with production and protection edges, closed sets and
-  organizations (maximal, `≥ 2` constraints), with the decision tree as an
-  enumerable truth table.
+- Lean: the decision tree as an enumerable truth table.
 - Lean: the tree-soundness theorem (the rows partition the test outcomes).
 - Lean: the coarse-graining theorems of `DESIGN.md` §8 (contraction of a
   closed block, refinement, spurious closure under other contractions).
-- Lean: the composition-monotonicity theorem (the union of closed sets that
-  share a member is closed).
 - Lean: export of the enumerated tree table for the Python conformance test.
 - Python: the model interface (stocks, processes, signals) and the
   simulator that writes `EpisodeOutcome` arrays on paired random numbers.

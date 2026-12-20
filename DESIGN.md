@@ -361,7 +361,9 @@ Lean proves graph-level properties:
     unsafe.
 - **Composition monotonicity:** a closed set stays closed when edges are added,
   and two closed sets that share a member have a closed union, so every
-  organization of `X` and of `B` lies within one of `X ⊕ B`.
+  organization of `X` and of `B` lies within one of `X ⊕ B`
+  (`Graph.Closed.of_extends`, `Graph.Closed.union` and
+  `Graph.Organization.exists_of_extends`, in `lean/GTA/Closure.lean`).
 - **Tree soundness:** the tree is total and its regimes are mutually exclusive.
 
 Probabilities, estimation and simulation live in Python.

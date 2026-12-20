@@ -7,3 +7,6 @@ package «gta_core» where
 @[default_target]
 lean_lib «GTA» where
   roots := #[`GTA.Core]
+
+lean_lib «GTAClosure» where
+  roots := #[`GTA.Closure]

@@ -95,10 +95,12 @@ general-theory-of-agency/
 │   ├── manuscript_v0.6.md        # v0.6 working draft (superseded)
 │   └── references.bib
 ├── spec/                         # v0.6 literature matrix and benchmark notes (superseded)
-├── lean/                         # Lean 4 project (v0.6 formalization, superseded)
+├── lean/                         # Lean 4 project
 │   ├── lakefile.lean
 │   ├── lean-toolchain
-│   └── GTA/Core.lean
+│   └── GTA/
+│       ├── Closure.lean          # Closed sets and organizations of DESIGN.md (lake build GTAClosure)
+│       └── Core.lean             # v0.6 formalization, superseded
 ├── experiments/                  # Exploratory simulations behind design changes, one folder each
 └── benchmarks/
     ├── gta_benchmarks_v6_v10.py  # v0.6 simulation suite (superseded)
